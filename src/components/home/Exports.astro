@@ -1,0 +1,47 @@
+---
+import { Image } from 'astro:assets';
+import dashboard from '../../assets/app/dashboard.png';
+import dark from '../../assets/app/dashboard-dark.png';
+
+const kinds = [
+  { name: 'PDF', use: 'To print, email or keep.' },
+  { name: 'PowerPoint', use: 'To present, with charts you can still edit.' },
+  { name: 'Axiora report', use: 'For someone else with Axiora. They open the same report and keep working on it.' },
+];
+---
+
+<section class="export" aria-labelledby="export-title">
+  <div class="text">
+    <h2 id="export-title">Export to PDF and PowerPoint</h2>
+    <p class="lead">Send the finished report to your team, your partner or your bank.</p>
+    <dl>
+      {kinds.map((k) => <div><dt>{k.name}</dt><dd>{k.use}</dd></div>)}
+    </dl>
+    <a href="/features">See every screen of the app</a>
+  </div>
+  <div class="shot">
+    <Image class="night" src={dark} widths={[700, 1100, 1800, 2400]} sizes="(max-width: 900px) 150vw, 1100px" alt="The finished report in the Axiora app, with the Export button at the top right." />
+    <Image class="day" src={dashboard} widths={[700, 1100, 1800, 2400]} sizes="(max-width: 900px) 150vw, 1100px" alt="The finished report in the Axiora app, with the Export button at the top right." />
+  </div>
+</section>
+
+<style>
+  .export {
+    display: grid; grid-template-columns: minmax(300px, 390px) 1fr; gap: clamp(36px, 6vw, 88px); align-items: center;
+    padding-block: clamp(64px, 8vw, 112px); padding-left: max(var(--gutter), (100% - var(--page)) / 2);
+    background: var(--tint); overflow: hidden;
+  }
+  .lead { margin-top: 18px; }
+  dl { margin: 28px 0; }
+  dl div { padding: 16px 0; border-top: 1px solid var(--field); }
+  dt { font-size: 20px; font-weight: 600; }
+  dd { color: var(--muted); }
+  .shot img { width: 100%; border-radius: 6px 0 0 6px; box-shadow: var(--shadow); }
+  .night, :global(.dark) .day { display: none; }
+  :global(.dark) .night { display: block; }
+  @media (max-width: 900px) {
+    .export { grid-template-columns: 1fr; padding-right: 0; }
+    .text { padding-right: var(--gutter); }
+    .shot img { aspect-ratio: 1; object-fit: cover; object-position: 47% 0; }
+  }
+</style>

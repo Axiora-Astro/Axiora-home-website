@@ -1,33 +1,63 @@
 ---
 import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
 
 export interface Props {
   title: string;
   description?: string;
+  /** Pages with nothing for search engines, such as the login return page. */
+  noindex?: boolean;
+  /** Leave out the header and footer. */
+  bare?: boolean;
 }
 
-const { title, description = 'Data Analysis Made Simple - Axiora is a free desktop application that delivers full data analysis reports in no time.' } = Astro.props;
+const {
+  title,
+  description = 'Axiora is a desktop app that turns an Excel or CSV file into a finished report: a dashboard, a summary and recommendations.',
+  noindex = false,
+  bare = false,
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname.replace(/(.)\/$/, '$1'), Astro.site);
 ---
 
-<!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<!doctype html>
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="description" content={description} />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/jpeg" href="/logo.jpg" />
     <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL('/social-cover.jpg', Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The Axiora app showing a finished dashboard. Your spreadsheet, turned into a report." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+      // Password links can land on any page. Send them to the one with the form.
+      if (location.hash.includes('type=recovery') && !location.pathname.startsWith('/auth/reset-password'))
+        location.replace('/auth/reset-password' + location.hash);
+    </script>
     <slot name="head" />
   </head>
-  <body class="antialiased bg-white dark:bg-gray-900 text-gray-900 dark:text-white">
-    <slot />
-
-    <script>
-      // Dark mode toggle functionality
-      const theme = localStorage.getItem('theme') || 'light';
-      if (theme === 'dark') {
-        document.documentElement.classList.add('dark');
-      }
-    </script>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    {!bare && <Header />}
+    <main id="main" tabindex="-1"><slot /></main>
+    {!bare && <Footer />}
   </body>
 </html>
+
+<style>
+  main { outline: none; }
+</style>

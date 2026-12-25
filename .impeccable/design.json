@@ -1,0 +1,329 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-25T21:10:00Z",
+  "title": "Design System: Axiora website",
+  "extensions": {
+    "colorMeta": {
+      "ultramarine": {
+        "role": "ultramarine",
+        "displayName": "Ultramarine",
+        "canonical": "#1918FA",
+        "tonalRamp": [
+          "#090944",
+          "#030384",
+          "#0504BD",
+          "#0605F6",
+          "#3C3BFB",
+          "#7574FC",
+          "#B5B5F5",
+          "#E9E8FC"
+        ]
+      },
+      "ultramarine-deep": {
+        "role": "ultramarine-deep",
+        "displayName": "Ultramarine Deep",
+        "canonical": "#0F0ECB",
+        "tonalRamp": [
+          "#0C0C41",
+          "#09097E",
+          "#0D0CB5",
+          "#1110EB",
+          "#4444F2",
+          "#7B7AF6",
+          "#B8B8F2",
+          "#E9E9FB"
+        ]
+      },
+      "surface": {
+        "role": "surface",
+        "displayName": "Surface",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#262626",
+          "#434343",
+          "#616161",
+          "#7E7E7E",
+          "#9B9B9B",
+          "#B8B8B8",
+          "#D5D5D5",
+          "#F2F2F2"
+        ]
+      },
+      "panel": {
+        "role": "panel",
+        "displayName": "Panel",
+        "canonical": "#F4F5FF",
+        "tonalRamp": [
+          "#080D45",
+          "#000C87",
+          "#0012C1",
+          "#0017FB",
+          "#3749FF",
+          "#717EFF",
+          "#B4BAF7",
+          "#E8EAFC"
+        ]
+      },
+      "tint": {
+        "role": "tint",
+        "displayName": "Tint",
+        "canonical": "#E6E7FF",
+        "tonalRamp": [
+          "#080A45",
+          "#000587",
+          "#0008C1",
+          "#000AFB",
+          "#373FFF",
+          "#7177FF",
+          "#B4B6F7",
+          "#E8E9FC"
+        ]
+      },
+      "ink": {
+        "role": "ink",
+        "displayName": "Ink",
+        "canonical": "#0B0A3D",
+        "tonalRamp": [
+          "#11103C",
+          "#151374",
+          "#1E1BA6",
+          "#2723D8",
+          "#5653E3",
+          "#8785EB",
+          "#BEBDED",
+          "#EBEBFA"
+        ]
+      },
+      "muted": {
+        "role": "muted",
+        "displayName": "Muted",
+        "canonical": "#4E4F80",
+        "tonalRamp": [
+          "#1F1F2E",
+          "#333454",
+          "#494A78",
+          "#5F609C",
+          "#8383B3",
+          "#A7A7C9",
+          "#CDCDDD",
+          "#F0F0F5"
+        ]
+      },
+      "line": {
+        "role": "line",
+        "displayName": "Line",
+        "canonical": "#D9DBF3",
+        "tonalRamp": [
+          "#161936",
+          "#202666",
+          "#2E3693",
+          "#3C46BF",
+          "#676FCF",
+          "#9399DD",
+          "#C4C6E7",
+          "#EDEEF8"
+        ]
+      },
+      "field": {
+        "role": "field",
+        "displayName": "Field",
+        "canonical": "#7F81BE",
+        "tonalRamp": [
+          "#1C1D30",
+          "#2D2F59",
+          "#414380",
+          "#5557A7",
+          "#7A7CBC",
+          "#A1A2CF",
+          "#CACBE0",
+          "#EFEFF6"
+        ]
+      },
+      "negative": {
+        "role": "negative",
+        "displayName": "Negative",
+        "canonical": "#FF6A3D",
+        "tonalRamp": [
+          "#451608",
+          "#871F00",
+          "#C12D00",
+          "#FB3A00",
+          "#FF6537",
+          "#FF9271",
+          "#F7C3B4",
+          "#FCEDE8"
+        ]
+      },
+      "error": {
+        "role": "error",
+        "displayName": "Error",
+        "canonical": "#B3142B",
+        "tonalRamp": [
+          "#3F0E15",
+          "#790E1D",
+          "#AE132A",
+          "#E21936",
+          "#EB4B62",
+          "#F17F90",
+          "#F0BAC2",
+          "#FAEAEC"
+        ]
+      },
+      "success": {
+        "role": "success",
+        "displayName": "Success",
+        "canonical": "#0B6B5F",
+        "tonalRamp": [
+          "#0D3F39",
+          "#0D7A6D",
+          "#12AF9B",
+          "#17E4CA",
+          "#49ECD8",
+          "#7EF2E3",
+          "#BAF0EA",
+          "#EAFBF8"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page heading."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Headings inside a section."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Text."
+      },
+      "control": {
+        "displayName": "Control",
+        "purpose": "Buttons."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Captions and notes."
+      }
+    },
+    "shadows": [
+      {
+        "name": "sheet",
+        "value": "0 24px 60px -20px rgb(11 10 61 / 0.35)",
+        "purpose": "The demo, app pictures, dialogs"
+      }
+    ],
+    "motion": [
+      {
+        "name": "hover",
+        "value": "120ms",
+        "purpose": "Button color"
+      },
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Charts drawing in"
+      },
+      {
+        "name": "loading-mark",
+        "value": "1800ms loop",
+        "purpose": "Logo fills in while something loads"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "640px"
+      },
+      {
+        "name": "fold",
+        "value": "900px"
+      },
+      {
+        "name": "demo",
+        "value": "1020px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Filled button",
+      "kind": "button",
+      "refersTo": "button-filled",
+      "description": "The main action.",
+      "html": "<button class=\"ds-filled\">Create an account</button>",
+      "css": ".ds-filled{min-height:48px;padding:11px 22px;border:1.5px solid transparent;border-radius:4px 20px 4px 4px;font:500 16px 'Readex Pro Variable',system-ui,sans-serif;cursor:pointer;transition:background-color .12s;background:#1918fa;color:#fff}.ds-filled:hover,.ds-filled:active{background:#0f0ecb}.ds-filled:focus-visible{outline:2px solid #1918fa;outline-offset:3px}"
+    },
+    {
+      "name": "Outline button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "The second action.",
+      "html": "<button class=\"ds-outline\">Try again</button>",
+      "css": ".ds-outline{min-height:48px;padding:11px 22px;border:1.5px solid transparent;border-radius:4px 20px 4px 4px;font:500 16px 'Readex Pro Variable',system-ui,sans-serif;cursor:pointer;transition:background-color .12s;background:transparent;color:#1918fa;border-color:#7f81be}.ds-outline:hover,.ds-outline:active{background:#e6e7ff}.ds-outline:focus-visible{outline:2px solid #1918fa;outline-offset:3px}"
+    },
+    {
+      "name": "White button",
+      "kind": "button",
+      "refersTo": "button-white",
+      "description": "The main action on blue.",
+      "html": "<div class=\"ds-on\"><button class=\"ds-white\">Create an account</button></div>",
+      "css": ".ds-on{padding:24px;background:#1918fa}.ds-white{min-height:48px;padding:11px 22px;border:1.5px solid transparent;border-radius:4px 20px 4px 4px;font:500 16px 'Readex Pro Variable',system-ui,sans-serif;cursor:pointer;transition:background-color .12s;background:#fff;color:#1918fa}.ds-white:hover,.ds-white:active{background:#e6e7ff}.ds-white:focus-visible{outline:2px solid #1918fa;outline-offset:3px}"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "A labeled text field.",
+      "html": "<label class=\"ds-field\">Email<input type=\"email\"></label>",
+      "css": ".ds-field{display:grid;gap:6px;font:500 16px 'Readex Pro Variable',system-ui,sans-serif;color:#0b0a3d}.ds-field input{min-height:48px;padding:11px 13px;border:1.5px solid #7f81be;border-radius:4px;font:inherit}.ds-field input:focus{outline:2px solid #1918fa;outline-offset:-1px}"
+    },
+    {
+      "name": "Fluted band",
+      "kind": "custom",
+      "refersTo": "ultramarine",
+      "description": "Key figures or a closing call.",
+      "html": "<div class=\"ds-band\"><span>Total sales</span><b>$2.3M</b></div>",
+      "css": ".ds-band{display:grid;padding:14px 24px 16px;border-radius:6px 52px 6px 6px;background:repeating-linear-gradient(90deg,rgb(255 255 255/.13) 0,transparent 74px),#1918fa;color:#fff;font:400 14px 'Readex Pro Variable',sans-serif}.ds-band b{font-size:36px;font-weight:600;letter-spacing:-.03em}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Open Report",
+    "overview": "The site looks like the desktop app because visitors start using the report before they read about it. The homepage opens on a working piece of a dashboard, and one sample file runs through the whole page.\n\nColor is bold in a few large areas and quiet elsewhere. Text is plain and short, for shop owners and managers with no data background.",
+    "keyCharacteristics": [
+      "One typeface, one blue, white space",
+      "Square blocks with one round corner, top right, taken from the logo",
+      "A fluted blue field where the page opens and where it closes",
+      "Real figures from a named sample file"
+    ],
+    "rules": [
+      {
+        "name": "The Two Fields Rule",
+        "body": "The fluted blue is for the opening, the closing and one key block, such as the figures or a plan. Everything else stays white or pale.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do use figures that can be recomputed from the sample file, and name the file.",
+      "Do give every section a heading that names the thing (\"Export to PDF and PowerPoint\") and one plain line under it. A visitor who reads only headings must understand the product.",
+      "Do label sample content as an example.",
+      "Do say what is sent to the AI wherever privacy comes up.",
+      "Do list new icons in `astro.config.mjs`, or the build leaves them out."
+    ],
+    "donts": [
+      "Don't round more than one corner of a block.",
+      "Don't use #FF6A3D for anything but values below zero.",
+      "Don't add a form or button for something that does not exist yet."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "ee0439fdb4df7989802153ff17d24acefba4e3ed74fc7bb35e73c1296802d74a"
+  }
+}

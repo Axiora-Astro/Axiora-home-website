@@ -1,27 +1,18 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import tailwind from '@astrojs/tailwind';
 import icon from 'astro-icon';
 
 // https://astro.build/config
 export default defineConfig({
+  site: 'https://www.axiora.software',
   integrations: [
-    tailwind({
-      applyBaseStyles: false,
-    }),
     icon({
       include: {
-        tabler: ['*'],
-        'flat-color-icons': [
-          'home',
-          'lock', 
-          'upload',
-          'statistics',
-          'document',
-          'voice-presentation',
-          'survey',
-          'idea',
-          'google',
+        // Only these icons ship. Add a name here before using it.
+        tabler: [
+          'arrow-right', 'arrow-up', 'brand-facebook', 'brand-google', 'brand-linkedin', 'brand-whatsapp', 'camera',
+          'chart-bar', 'check', 'chevron-down', 'login', 'logout', 'mail', 'menu-2', 'moon', 'sun', 'table',
+          'user-edit', 'x',
         ],
       },
     }),

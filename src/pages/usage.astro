@@ -1,393 +1,145 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Header from '../components/widgets/Header.astro';
-import { Icon } from 'astro-icon/components';
+import Logo from '../components/Logo.astro';
+import PageHead from '../components/PageHead.astro';
+
+const counts = [
+  ['reports_created', 'Reports'],
+  ['dashboards_created', 'Dashboards'],
+  ['summaries_created', 'Summaries'],
+  ['recommendations_created', 'Recommendation sets'],
+  ['chat_messages', 'Chat messages'],
+];
 ---
 
-<Layout title="Usage Statistics - Axiora">
-  <Header />
-  <div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-12 px-4 sm:px-6 lg:px-8">
-    <div class="max-w-4xl mx-auto">
-      <!-- Header -->
-      <div class="mb-8">
-        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Usage Statistics</h1>
-        <p class="mt-2 text-gray-600 dark:text-gray-400">Track your API usage and subscription details</p>
-      </div>
+<Layout title="Your usage | Axiora" noindex>
+  <PageHead title="Your usage" />
+  <div class="wrap area">
+    <div class="loading" id="loading" role="status"><Logo size={40} />Loading your usage</div>
 
-      <!-- Loading State -->
-      <div id="loading" class="text-center py-12">
-        <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-        <p class="mt-4 text-gray-600 dark:text-gray-400">Loading usage data...</p>
-      </div>
+    <div id="logged-out" hidden>
+      <p class="lead">Log in to see your plan and how much of it you have used.</p>
+      <button class="btn" data-open-account="login">Log in</button>
+    </div>
 
-      <!-- Error State -->
-      <div id="error" class="hidden bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-6">
-        <div class="flex items-center gap-3">
-          <Icon name="tabler:alert-circle" class="w-6 h-6 text-red-600 dark:text-red-400" />
-          <div>
-            <h3 class="text-lg font-semibold text-red-900 dark:text-red-100">Error Loading Data</h3>
-            <p id="error-message" class="text-red-700 dark:text-red-300 mt-1"></p>
-          </div>
+    <div id="error" hidden>
+      <p class="lead">Your usage did not load. Check your connection and try again.</p>
+      <button class="btn outline" id="retry">Try again</button>
+    </div>
+
+    <div id="content" hidden>
+      <section class="plan fluted on-brand">
+        <div>
+          <h2 id="plan-name"></h2>
+          <p id="plan-dates"></p>
         </div>
-      </div>
-
-      <!-- Content -->
-      <div id="content" class="hidden space-y-6">
-        <!-- Current Plan Card -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-700">
-          <div class="flex items-center justify-between mb-4">
-            <h2 id="plan-card-title" class="text-xl font-semibold text-gray-900 dark:text-white">Current Plan</h2>
-            <span id="plan-badge" class="px-4 py-2 rounded-full text-sm font-semibold text-white"></span>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div>
-              <p class="text-sm text-gray-600 dark:text-gray-400">Plan Type</p>
-              <p id="plan-type" class="text-lg font-semibold text-gray-900 dark:text-white capitalize"></p>
-            </div>
-            <div>
-              <p class="text-sm text-gray-600 dark:text-gray-400">Status</p>
-              <p id="plan-status" class="text-lg font-semibold"></p>
-            </div>
-            <div>
-              <p class="text-sm text-gray-600 dark:text-gray-400">Valid Until</p>
-              <p id="plan-end-date" class="text-lg font-semibold text-gray-900 dark:text-white"></p>
-            </div>
-          </div>
+        <div class="tokens">
+          <p><b id="left"></b> tokens left</p>
+          <div class="bar" id="bar" role="progressbar" aria-label="Tokens used" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+          <p id="used"></p>
         </div>
+        <a class="btn white" id="plans-link" href="/pricing">See the plans</a>
+      </section>
 
-        <!-- API Calls Usage Card -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-700">
-          <div class="flex items-center justify-between mb-4">
-            <div>
-              <h2 class="text-xl font-semibold text-gray-900 dark:text-white">API Calls</h2>
-              <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">Usage since <span id="usage-since"></span></p>
-            </div>
-            <div class="text-right">
-              <p class="text-3xl font-bold text-gray-900 dark:text-white">
-                <span id="calls-used">0</span> / <span id="calls-total">0</span>
-              </p>
-              <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
-                <span id="calls-remaining" class="font-semibold">0</span> left
-              </p>
-            </div>
-          </div>
-          
-          <!-- Progress Bar -->
-          <div class="relative w-full h-4 bg-gray-200 dark:bg-gray-700 rounded-full overflow-hidden">
-            <div id="progress-bar" class="h-full transition-all duration-500 rounded-full" style="width: 0%"></div>
-          </div>
+      <section class="made">
+        <div class="made-head">
+          <h2>What you made</h2>
+          <fieldset>
+            <legend class="sr">Period</legend>
+            <label><input type="radio" name="period" value="current_month" checked /><span>This month</span></label>
+            <label><input type="radio" name="period" value="last_6_months" /><span>Last 6 months</span></label>
+            <label><input type="radio" name="period" value="all_time" /><span>All time</span></label>
+          </fieldset>
         </div>
-
-        <!-- Usage Breakdown -->
-        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 border border-gray-200 dark:border-gray-700">
-          <h2 class="text-xl font-semibold text-gray-900 dark:text-white mb-4">Usage Breakdown</h2>
-
-          <!-- Period Filter -->
-          <div class="flex border-b border-gray-200 dark:border-gray-700 mb-6">
-            <button id="breakdown-filter-current" class="px-4 py-2 text-sm font-medium border-b-2 border-blue-600 text-blue-600 dark:text-blue-400">
-              This Month
-            </button>
-            <button id="breakdown-filter-6months" class="px-4 py-2 text-sm font-medium border-b-2 border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300">
-              Last 6 Months
-            </button>
-            <button id="breakdown-filter-alltime" class="px-4 py-2 text-sm font-medium border-b-2 border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300">
-              All Time
-            </button>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <!-- Reports Created -->
-            <div class="flex items-start gap-4">
-              <div class="p-3 bg-blue-100 dark:bg-blue-900/30 rounded-lg">
-                <Icon name="tabler:file-text" class="w-6 h-6 text-blue-600 dark:text-blue-400" />
-              </div>
-              <div>
-                <p class="text-sm text-gray-600 dark:text-gray-400">Reports Created</p>
-                <p id="reports-created" class="text-2xl font-bold text-gray-900 dark:text-white">0</p>
-              </div>
-            </div>
-
-            <!-- Summaries Created -->
-            <div class="flex items-start gap-4">
-              <div class="p-3 bg-green-100 dark:bg-green-900/30 rounded-lg">
-                <Icon name="tabler:notes" class="w-6 h-6 text-green-600 dark:text-green-400" />
-              </div>
-              <div>
-                <p class="text-sm text-gray-600 dark:text-gray-400">Summaries Created</p>
-                <p id="summaries-created" class="text-2xl font-bold text-gray-900 dark:text-white">0</p>
-              </div>
-            </div>
-
-            <!-- Recommendations Created -->
-            <div class="flex items-start gap-4">
-              <div class="p-3 bg-purple-100 dark:bg-purple-900/30 rounded-lg">
-                <Icon name="tabler:bulb" class="w-6 h-6 text-purple-600 dark:text-purple-400" />
-              </div>
-              <div>
-                <p class="text-sm text-gray-600 dark:text-gray-400">Recommendations</p>
-                <p id="recommendations-created" class="text-2xl font-bold text-gray-900 dark:text-white">0</p>
-              </div>
-            </div>
-
-            <!-- Dashboards Created -->
-            <div class="flex items-start gap-4">
-              <div class="p-3 bg-yellow-100 dark:bg-yellow-900/30 rounded-lg">
-                <Icon name="tabler:layout-dashboard" class="w-6 h-6 text-yellow-600 dark:text-yellow-400" />
-              </div>
-              <div>
-                <p class="text-sm text-gray-600 dark:text-gray-400">Dashboards Created</p>
-                <p id="dashboards-created" class="text-2xl font-bold text-gray-900 dark:text-white">0</p>
-              </div>
-            </div>
-
-            <!-- Chat Messages -->
-            <div class="flex items-start gap-4">
-              <div class="p-3 bg-pink-100 dark:bg-pink-900/30 rounded-lg">
-                <Icon name="tabler:message" class="w-6 h-6 text-pink-600 dark:text-pink-400" />
-              </div>
-              <div>
-                <p class="text-sm text-gray-600 dark:text-gray-400">Chat Messages</p>
-                <p id="chat-messages" class="text-2xl font-bold text-gray-900 dark:text-white">0</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Back Button -->
-        <div class="flex justify-center">
-          <a href="/" class="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors">
-            <Icon name="tabler:arrow-left" class="w-5 h-5" />
-            Back to Home
-          </a>
-        </div>
-      </div>
+        <dl id="counts">{counts.map(([key, label]) => <div><dt>{label}</dt><dd data-count={key}>–</dd></div>)}</dl>
+        <p class="message bad" id="counts-error" role="status" hidden>These numbers did not load. Choose the period again to retry.</p>
+      </section>
     </div>
   </div>
 </Layout>
 
+<style>
+  .area { min-height: 420px; padding-bottom: clamp(80px, 10vw, 140px); }
+  .area .lead + .btn { margin-top: 24px; }
+  .plan { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 28px clamp(28px, 5vw, 72px); align-items: center; padding: clamp(28px, 4vw, 48px); border-radius: 6px 80px 6px 6px; }
+  .plan p { font-size: 16px; }
+  .tokens b { font-size: clamp(30px, 3.4vw, 44px); font-weight: 600; letter-spacing: -0.02em; }
+  .bar { height: 12px; margin: 10px 0; border-radius: 2px 6px 2px 2px; background: rgb(255 255 255 / 0.26); overflow: hidden; }
+  .bar i { display: block; height: 100%; background: #fff; }
+  .made { margin-top: clamp(56px, 7vw, 96px); }
+  .made-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; }
+  .made h2 { font-size: clamp(25px, 2.6vw, 34px); }
+  fieldset { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; border: 0; }
+  label { position: relative; cursor: pointer; }
+  label input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  label span { display: block; padding: 9px 16px; border-radius: 4px 14px 4px 4px; font-size: 15px; font-weight: 500; color: var(--link); }
+  label:hover span { background: var(--tint); }
+  label input:checked + span { background: var(--brand); color: #fff; }
+  label input:focus-visible + span { outline: 2px solid var(--link); outline-offset: 3px; }
+  dl { display: grid; margin-top: 24px; }
+  dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 16px 0; border-top: 1px solid var(--line); }
+  dd { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  @media (max-width: 860px) { .plan { grid-template-columns: 1fr; justify-items: start; } .tokens { width: 100%; } }
+</style>
+
 <script>
-  // Refresh access token using refresh token
-  async function refreshAccessToken() {
-    const refreshToken = localStorage.getItem('refresh_token');
-    if (!refreshToken) {
-      return false;
-    }
+  import { fetchWithAuth } from '../scripts/session';
 
+  const $ = (id: string) => document.getElementById(id)!;
+  const panels = ['loading', 'logged-out', 'error', 'content'];
+  const show = (id: string) => panels.forEach((p) => ($(p).hidden = p !== id));
+  const number = (n: number) => n.toLocaleString('en-US');
+  const day = (s?: string) => (s ? new Date(s).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '');
+  const names: Record<string, string> = { 'free trial': 'Free trial', free: 'Free', pro: 'Pro', business: 'Business' };
+
+  let latest = 0;
+  async function loadCounts(period: string) {
+    const mine = ++latest;
     try {
-      const response = await fetch(`${import.meta.env.PUBLIC_API_URL}/api/v1/auth/refresh`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ refresh_token: refreshToken })
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        try {
-          localStorage.setItem('access_token', data.access_token);
-          localStorage.setItem('refresh_token', data.refresh_token);
-          return true;
-        } catch (storageError) {
-          // localStorage quota exceeded - clear everything except theme and retry
-          console.warn('localStorage quota exceeded, clearing and retrying');
-          const theme = localStorage.getItem('theme');
-          localStorage.clear();
-          if (theme) localStorage.setItem('theme', theme);
-          try {
-            localStorage.setItem('access_token', data.access_token);
-            localStorage.setItem('refresh_token', data.refresh_token);
-            return true;
-          } catch (retryError) {
-            console.error('Failed to save tokens even after clearing localStorage:', retryError);
-            return false;
-          }
-        }
-      } else {
-        localStorage.clear();
-        return false;
-      }
-    } catch (error) {
-      console.error('Error refreshing token:', error);
-      return false;
+      const res = await fetchWithAuth(`/api/v1/users/breakdown?period=${period}`);
+      if (mine !== latest) return;
+      if (!res) return show('logged-out');
+      if (!res.ok) throw new Error();
+      const data = await res.json();
+      if (mine !== latest) return;
+      document.querySelectorAll<HTMLElement>('[data-count]').forEach((dd) => (dd.textContent = number(data[dd.dataset.count!] ?? 0)));
+      $('counts-error').hidden = true;
+    } catch {
+      if (mine !== latest) return;
+      document.querySelectorAll('[data-count]').forEach((dd) => (dd.textContent = '–'));
+      $('counts-error').hidden = false;
     }
   }
 
-  // Make authenticated API call with automatic token refresh
-  async function fetchWithAuth(url, options = {}) {
-    const accessToken = localStorage.getItem('access_token');
-    if (!accessToken) {
-      throw new Error('No access token');
-    }
-
-    const headers = {
-      ...options.headers,
-      'Authorization': `Bearer ${accessToken}`
-    };
-
-    let response = await fetch(url, { ...options, headers });
-
-    if (response.status === 401) {
-      const refreshed = await refreshAccessToken();
-      if (refreshed) {
-        const newAccessToken = localStorage.getItem('access_token');
-        headers['Authorization'] = `Bearer ${newAccessToken}`;
-        response = await fetch(url, { ...options, headers });
-      } else {
-        // Session expired - clear tokens but don't redirect
-        localStorage.clear();
-        throw new Error('Session expired');
-      }
-    }
-
-    return response;
-  }
-
-  async function loadUsageData() {
-    const loading = document.getElementById('loading');
-    const error = document.getElementById('error');
-    const content = document.getElementById('content');
-    const errorMessage = document.getElementById('error-message');
-
+  async function load() {
+    show('loading');
     try {
-      // Check if user is logged in
-      const accessToken = localStorage.getItem('access_token');
-      const refreshToken = localStorage.getItem('refresh_token');
-      
-      if (!accessToken || !refreshToken) {
-        console.log('No tokens found');
-        if (loading) loading.classList.add('hidden');
-        if (error) error.classList.remove('hidden');
-        if (errorMessage) errorMessage.textContent = 'Please sign in to view your usage data';
-        return;
-      }
+      let res = await fetchWithAuth('/api/v1/users/usage');
+      const ended = res?.status === 404;
+      if (ended) res = await fetchWithAuth('/api/v1/users/usage/last');
+      if (!res) return show('logged-out');
+      if (!res.ok) throw new Error();
+      const { subscription = {}, tokens_quota: quota = 0 } = await res.json();
+      const left = Math.max(0, subscription.remaining_tokens_quota ?? 0);
+      const used = Math.max(0, quota - left);
+      const percent = quota ? Math.min(100, Math.round((used / quota) * 100)) : 0;
+      const type = subscription.plan_type ?? 'free';
 
-      // Fetch usage data
-      let response = await fetchWithAuth(`${import.meta.env.PUBLIC_API_URL}/api/v1/users/usage`);
-      let isExpired = false;
-
-      if (response.status === 404) {
-        // No active subscription — fall back to last known subscription
-        response = await fetchWithAuth(`${import.meta.env.PUBLIC_API_URL}/api/v1/users/usage/last`);
-        isExpired = true;
-      }
-
-      if (!response.ok) {
-        throw new Error('Failed to fetch usage data');
-      }
-
-      const data = await response.json();
-
-      // Hide loading, show content
-      loading?.classList.add('hidden');
-      content?.classList.remove('hidden');
-
-      if (isExpired) {
-        document.getElementById('plan-card-title')!.textContent = 'Last Plan';
-      }
-
-      // Plan colors
-      const planColors = {
-        'pro': '#3b82f6',
-        'business': '#10b981',
-        'enterprise': '#eab308',
-        'free': '#a855f7'
-      };
-
-      const planType = data.subscription?.plan_type || 'free';
-      const planColor = planColors[planType.toLowerCase()] || planColors['free'];
-
-      // Update plan info
-      document.getElementById('plan-badge')!.textContent = planType.toUpperCase();
-      document.getElementById('plan-badge')!.style.backgroundColor = planColor;
-      document.getElementById('plan-type')!.textContent = planType;
-      
-      const status = data.subscription?.status || 'inactive';
-      const statusEl = document.getElementById('plan-status')!;
-      statusEl.textContent = status.charAt(0).toUpperCase() + status.slice(1);
-      statusEl.style.color = status === 'active' ? '#10b981' : '#ef4444';
-
-      const endDate = data.subscription?.end_date ? new Date(data.subscription.end_date).toLocaleDateString() : 'N/A';
-      document.getElementById('plan-end-date')!.textContent = endDate;
-
-      // Update API calls
-      const allowedCalls = data.tokens_quota || 0;
-      const remainingCalls = data.subscription?.remaining_tokens_quota || 0;
-      const usedCalls = allowedCalls - remainingCalls;
-      const usagePercent = allowedCalls > 0 ? (usedCalls / allowedCalls) * 100 : 0;
-
-      document.getElementById('calls-used')!.textContent = usedCalls.toString();
-      document.getElementById('calls-total')!.textContent = allowedCalls.toString();
-      document.getElementById('calls-remaining')!.textContent = remainingCalls.toString();
-
-      // Update progress bar
-      const progressBar = document.getElementById('progress-bar')!;
-      progressBar.style.width = `${usagePercent}%`;
-      
-      // Change color to red if remaining calls are less than 10% of total
-      const remainingPercent = allowedCalls > 0 ? (remainingCalls / allowedCalls) * 100 : 0;
-      if (remainingPercent < 10) {
-        progressBar.style.backgroundColor = '#ef4444'; // red
-      } else {
-        progressBar.style.backgroundColor = planColor;
-      }
-
-      // Update usage since date
-      const startDate = data.subscription?.start_date ? new Date(data.subscription.start_date).toLocaleDateString() : 'N/A';
-      document.getElementById('usage-since')!.textContent = startDate;
-
-      // Fetch initial usage breakdown (current month)
-      await fetchBreakdown('current_month');
-
-    } catch (err) {
-      console.error('Error loading usage data:', err);
-      loading?.classList.add('hidden');
-      error?.classList.remove('hidden');
-      if (errorMessage) {
-        errorMessage.textContent = err instanceof Error ? err.message : 'An unexpected error occurred';
-      }
+      $('plan-name').textContent = names[type.toLowerCase()] ?? type;
+      const end = day(subscription.end_date);
+      $('plan-dates').textContent = ended ? `Your plan ended${end ? ` on ${end}` : ''}. Choose one to continue.` : end ? `Runs until ${end}` : '';
+      $('left').textContent = number(left);
+      $('used').textContent = `${number(used)} of ${number(quota)} used${subscription.start_date ? ` since ${day(subscription.start_date)}` : ''}`;
+      $('bar').setAttribute('aria-valuenow', String(percent));
+      ($('bar').firstElementChild as HTMLElement).style.width = `${percent}%`;
+      show('content');
+      loadCounts(document.querySelector<HTMLInputElement>('[name=period]:checked')!.value);
+    } catch {
+      show('error');
     }
   }
 
-  async function fetchBreakdown(period: string) {
-    try {
-      const response = await fetchWithAuth(`${import.meta.env.PUBLIC_API_URL}/api/v1/users/breakdown?period=${period}`);
-      if (!response.ok) return;
-      const data = await response.json();
-      document.getElementById('reports-created')!.textContent = (data.reports_created ?? 0).toString();
-      document.getElementById('summaries-created')!.textContent = (data.summaries_created ?? 0).toString();
-      document.getElementById('recommendations-created')!.textContent = (data.recommendations_created ?? 0).toString();
-      document.getElementById('dashboards-created')!.textContent = (data.dashboards_created ?? 0).toString();
-      document.getElementById('chat-messages')!.textContent = (data.chat_messages ?? 0).toString();
-    } catch (err) {
-      console.error('Error loading usage breakdown:', err);
-    }
-  }
-
-  // Period filter tab switching
-  const filterButtons = [
-    { id: 'breakdown-filter-current', period: 'current_month' },
-    { id: 'breakdown-filter-6months', period: 'last_6_months' },
-    { id: 'breakdown-filter-alltime', period: 'all_time' },
-  ];
-
-  const activeClasses = ['border-blue-600', 'text-blue-600', 'dark:text-blue-400'];
-  const inactiveClasses = ['border-transparent', 'text-gray-500', 'dark:text-gray-400'];
-
-  filterButtons.forEach(({ id, period }) => {
-    document.getElementById(id)?.addEventListener('click', () => {
-      filterButtons.forEach(({ id: otherId }) => {
-        const btn = document.getElementById(otherId)!;
-        btn.classList.remove(...activeClasses);
-        btn.classList.add(...inactiveClasses);
-      });
-      const activeBtn = document.getElementById(id)!;
-      activeBtn.classList.remove(...inactiveClasses);
-      activeBtn.classList.add(...activeClasses);
-      fetchBreakdown(period);
-    });
-  });
-
-  // Load data on page load
-  loadUsageData();
+  document.querySelectorAll<HTMLInputElement>('[name=period]').forEach((r) => r.addEventListener('click', () => loadCounts(r.value)));
+  $('retry').addEventListener('click', load);
+  load();
 </script>

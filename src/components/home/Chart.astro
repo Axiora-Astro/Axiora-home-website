@@ -1,0 +1,103 @@
+---
+import { Icon } from 'astro-icon/components';
+import { dollars, short, type shop } from '../../data/shop';
+
+interface Props { chart: (typeof shop)['charts'][number] }
+const { chart } = Astro.props;
+const values = chart.points.map((p) => p[1]);
+
+// Bars: the zero line sits where the longest negative bar ends.
+const max = Math.max(...values, 0);
+const min = Math.min(...values, 0);
+const span = max - min;
+const zero = (-min / span) * 100;
+
+// Line
+const top = 300_000;
+const at = (v: number, i: number) => [(i / (values.length - 1)) * 100, 100 - (v / top) * 100] as const;
+const path = values.map((v, i) => `${i ? 'L' : 'M'}${at(v, i).map((n) => n.toFixed(2)).join(' ')}`).join('');
+---
+
+<figure class="card" id={`chart-${chart.id}`}>
+  <figcaption>
+    <strong>{chart.title}</strong>
+    <button class="icon-btn" data-numbers aria-pressed="false" aria-label={`Show the numbers: ${chart.title}`}><Icon name="tabler:table" /></button>
+    <span class="small">{chart.insight}</span>
+  </figcaption>
+
+  <div class="plot" data-plot aria-hidden="true">
+    {chart.kind === 'line' ? (
+      <div class="line">
+        {[300, 200, 100, 0].map((v) => <span class="grid" style={`top:${100 - v / 3}%`}><i>{v ? `${v}K` : 0}</i></span>)}
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d={path} vector-effect="non-scaling-stroke" /></svg>
+        <span class="dot" style="left:100%;top:6.65%"><b>$280K</b></span>
+        {['2014', '2015', '2016', '2017'].map((y, i) => <span class="year" style={`left:${((i * 4) / 15) * 100}%`}>{y}</span>)}
+      </div>
+    ) : (
+      <div class="bars" style={`--zero:${zero}%`}>
+        {chart.points.map(([label, v], i) => (
+          <div class="row" style={`--i:${i}`}>
+            <span class="name">{label}</span>
+            <span class="track" class:list={[{ mixed: min < 0 }]}>
+              <span class:list={['bar', { below: v < 0 }]} style={`width:${(Math.abs(v) / span) * 100}%`}><b>{short(v)}</b></span>
+            </span>
+          </div>
+        ))}
+      </div>
+    )}
+  </div>
+
+  <div class="numbers" data-table tabindex="0" role="region" aria-label={`${chart.title}, numbers`}>
+    <table>
+      <tbody>{chart.points.map(([label, v]) => <tr><th scope="row">{label}</th><td>{dollars(v)}</td></tr>)}</tbody>
+    </table>
+  </div>
+</figure>
+
+<style>
+  .card {
+    display: grid; grid-template-rows: auto 1fr; height: 268px; padding: 16px 20px 18px;
+    border: 1px solid var(--line); border-radius: 4px 36px 4px 4px; background: var(--surface);
+  }
+  figcaption { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+  figcaption strong { font-size: 16px; font-weight: 600; }
+  figcaption .small { grid-column: 1 / -1; font-size: 14px; }
+  figcaption .icon-btn { width: 34px; height: 34px; margin: -4px 0; }
+  figcaption .icon-btn[aria-pressed='true'] { background: var(--tint); }
+  .plot { min-height: 0; padding-top: 14px; font-size: 13px; line-height: 1.2; }
+
+  /* The table is always there for screen readers and replaces the plot on request. */
+  .numbers { min-height: 0; overflow: auto; margin-top: 10px; }
+  .card:not(.as-table) { position: relative; }
+  .card:not(.as-table) .numbers { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .as-table .plot { display: none; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 5px 0; border-bottom: 1px solid var(--line); font-weight: 400; text-align: left; }
+  td { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+
+  .bars { display: grid; gap: 4px; height: 100%; }
+  .row { display: grid; grid-template-columns: 90px 1fr; align-items: center; min-height: 0; }
+  .track { position: relative; height: 100%; max-height: 40px; margin-right: 58px; }
+  .track.mixed::before { content: ''; position: absolute; left: var(--zero); inset-block: -4px; border-left: 1px solid var(--field); }
+  .bar {
+    position: absolute; left: var(--zero); height: 100%; min-width: 2px;
+    border-radius: 1px min(14px, 40%) 1px 1px; background: var(--link); transform-origin: left;
+    animation: grow 700ms var(--ease) calc(var(--i) * 60ms) backwards;
+  }
+  .bar.below { left: auto; right: calc(100% - var(--zero)); border-radius: 1px 1px 1px min(14px, 40%); background: var(--negative); transform-origin: right; }
+  .bar b { position: absolute; left: calc(100% + 7px); top: 50%; translate: 0 -50%; font-weight: 600; white-space: nowrap; }
+  @keyframes grow { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(-20px -80px -20px -80px); } }
+  .bar.below { animation-name: grow-left; }
+  @keyframes grow-left { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(-20px -80px -20px -80px); } }
+
+  .line { position: relative; height: calc(100% - 24px); margin: 4px 34px 0 42px; }
+  .grid { position: absolute; inset-inline: 0; border-top: 1px solid var(--line); }
+  .grid i { position: absolute; right: calc(100% + 9px); translate: 0 -50%; color: var(--muted); font-style: normal; }
+  .line svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; animation: draw 1.1s var(--ease) backwards; }
+  .line path { fill: none; stroke: var(--link); stroke-width: 2.5; stroke-linejoin: round; }
+  @keyframes draw { from { clip-path: inset(-10px 100% -10px -10px); } to { clip-path: inset(-10px); } }
+  .dot { position: absolute; width: 10px; height: 10px; translate: -50% -50%; border-radius: 50%; background: var(--link); box-shadow: 0 0 0 2px var(--surface); }
+  .dot b { position: absolute; bottom: calc(100% + 4px); left: 50%; translate: -50% 0; font-weight: 600; }
+  .year { position: absolute; top: calc(100% + 9px); color: var(--muted); }
+  @media (max-width: 520px) { .card { padding-inline: 16px; } .row { grid-template-columns: 88px 1fr; } }
+</style>

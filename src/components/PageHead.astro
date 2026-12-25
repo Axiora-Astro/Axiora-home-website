@@ -1,0 +1,16 @@
+---
+interface Props { title: string; text?: string }
+const { title, text } = Astro.props;
+---
+
+<div class="wrap head">
+  <h1>{title}</h1>
+  {text && <p class="lead">{text}</p>}
+  <slot />
+</div>
+
+<style>
+  .head { padding-block: clamp(56px, 8vw, 116px) clamp(36px, 5vw, 64px); }
+  h1 { max-width: 17ch; }
+  .lead { margin-top: 24px; }
+</style>

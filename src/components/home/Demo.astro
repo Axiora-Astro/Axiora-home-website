@@ -1,0 +1,125 @@
+---
+import { Icon } from 'astro-icon/components';
+import Chart from './Chart.astro';
+import { shop } from '../../data/shop';
+
+const ticked = ['sales', 'discounts', 'products'];
+---
+
+<div class="sheet" id="demo">
+  <form class="ask" aria-label="Questions about the sample file">
+    <p class="file"><Icon name="tabler:table" /><span><strong>{shop.file}</strong><br />{shop.rows.toLocaleString('en-US')} rows, {shop.columns} columns</span></p>
+    <fieldset>
+      <legend>Tick a question to get its chart</legend>
+      {shop.charts.map((c) => (
+        <label>
+          <input type="checkbox" value={c.id} checked={ticked.includes(c.id)} />
+          <span class="tick"><Icon name="tabler:check" /></span>
+          {c.question}
+        </label>
+      ))}
+    </fieldset>
+    <p class="small note">Try it. The numbers are real totals from a public sample file of an office supply shop.</p>
+  </form>
+
+  <div class="report">
+    <dl class="fluted">
+      {shop.figures.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
+    </dl>
+    <div class="charts">
+      {shop.charts.map((c) => (
+        <div class="slot" data-slot={c.id} class:list={[{ off: !ticked.includes(c.id) }]}>
+          <Chart chart={c} />
+          <button class="empty" type="button" data-fill={c.id}>
+            <span>{c.question}</span>
+          </button>
+        </div>
+      ))}
+    </div>
+  </div>
+</div>
+
+<style>
+  .sheet {
+    display: grid; grid-template-columns: 296px 1fr; color: var(--ink); background: var(--surface);
+    border-radius: 6px 72px 6px 6px; box-shadow: var(--shadow); overflow: hidden;
+  }
+  .ask { display: flex; flex-direction: column; padding: 28px 24px; background: var(--panel); }
+  .file { display: flex; gap: 12px; align-items: center; font-size: 14px; line-height: 1.45; color: var(--muted); }
+  .file strong { color: var(--ink); font-size: 16px; font-weight: 600; }
+  .file svg { width: 40px; height: 40px; padding: 9px; border-radius: 4px 14px 4px 4px; background: var(--tint); color: var(--link); }
+  fieldset { margin: 26px 0 0; padding: 0; border: 0; min-width: 0; }
+  legend { padding: 0; margin-bottom: 8px; font-size: 17px; font-weight: 600; line-height: 1.35; }
+  label {
+    display: grid; grid-template-columns: 24px 1fr; gap: 12px; align-items: center; min-height: 54px; padding: 9px 0;
+    border-bottom: 1px solid var(--line); font-size: 16px; line-height: 1.35; cursor: pointer;
+  }
+  label:last-of-type { border-bottom: 0; }
+  label:hover { color: var(--link); }
+  input { position: absolute; opacity: 0; }
+  .tick { display: grid; place-items: center; width: 24px; height: 24px; border: 1.5px solid var(--field); border-radius: 3px 11px 3px 3px; background: var(--surface); }
+  .tick svg { width: 16px; height: 16px; color: #fff; stroke-width: 3; opacity: 0; }
+  input:checked + .tick { background: var(--brand); border-color: var(--brand); }
+  input:checked + .tick svg { opacity: 1; }
+  input:focus-visible + .tick { outline: 2px solid var(--link); outline-offset: 3px; }
+  .note { margin-top: auto; padding-top: 20px; }
+
+  .report { min-width: 0; padding: 20px; }
+  dl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 14px 24px 16px; border-radius: 6px 52px 6px 6px; }
+  dt { font-size: 14px; line-height: 1.4; }
+  dd { font-size: clamp(25px, 2.7vw, 36px); font-weight: 600; line-height: 1.2; letter-spacing: -0.03em; }
+  .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+  .slot { min-width: 0; }
+  .empty { display: none; }
+  .off :global(.card) { display: none; }
+  .off .empty {
+    display: grid; place-items: center; width: 100%; height: 268px; padding: 32px;
+    border: 0; border-radius: 4px 36px 4px 4px; background: var(--panel); color: var(--link); font-size: 17px; font-weight: 500; line-height: 1.4;
+  }
+  .off .empty:hover { background: var(--tint); }
+  .empty span { max-width: 20ch; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+
+  @media (max-width: 1020px) {
+    .sheet { grid-template-columns: 1fr; border-top-right-radius: 48px; }
+    fieldset { margin-top: 20px; }
+    .note { margin-top: 0; padding-top: 12px; }
+  }
+  @media (max-width: 700px) {
+    .ask { padding: 24px 20px 20px; }
+    .report { padding: 12px; }
+    dl { grid-template-columns: 1fr 1fr; padding: 16px 20px; }
+    .charts { grid-template-columns: 1fr; }
+    .off { order: 1; }
+    .off .empty { height: 84px; padding: 16px; }
+    .empty span { max-width: none; }
+  }
+</style>
+
+<script>
+  const demo = document.getElementById('demo')!;
+  const box = (id: string) => demo.querySelector<HTMLInputElement>(`input[value="${id}"]`)!;
+  const sync = (input: HTMLInputElement) =>
+    demo.querySelector(`[data-slot="${input.value}"]`)!.classList.toggle('off', !input.checked);
+
+  // Browsers keep ticks across a reload, so start from what is ticked.
+  demo.querySelectorAll('input').forEach((input) => {
+    sync(input);
+    input.addEventListener('change', () => sync(input));
+  });
+
+  demo.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement;
+    const fill = target.closest<HTMLElement>('[data-fill]');
+    if (fill) {
+      const input = box(fill.dataset.fill!);
+      input.checked = true;
+      sync(input);
+      input.focus({ preventScroll: true });
+    }
+    const numbers = target.closest('[data-numbers]');
+    if (numbers) {
+      const on = numbers.closest('.card')!.classList.toggle('as-table');
+      numbers.setAttribute('aria-pressed', String(on));
+    }
+  });
+</script>

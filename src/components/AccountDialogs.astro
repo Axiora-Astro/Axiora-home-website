@@ -1,0 +1,239 @@
+---
+import { Icon } from 'astro-icon/components';
+---
+
+<dialog id="account-dialog" aria-labelledby="account-title">
+  <button class="icon-btn close" data-close aria-label="Close"><Icon name="tabler:x" /></button>
+  <h2 id="account-title">Log in</h2>
+  <p class="small" id="account-note"></p>
+
+  <button class="btn outline wide" id="google"><Icon name="tabler:brand-google" />Continue with Google</button>
+  <p class="or"><span>or use your email</span></p>
+
+  <form id="account-form" novalidate>
+    <div class="field" data-for="create">
+      <label for="account-display">Your name</label>
+      <input id="account-display" name="name" autocomplete="name" />
+    </div>
+    <div class="field">
+      <label for="account-email">Email</label>
+      <input id="account-email" name="email" type="email" autocomplete="email" required />
+    </div>
+    <div class="field" data-for="login create">
+      <label for="account-password">Password</label>
+      <input id="account-password" name="password" type="password" minlength="6" aria-describedby="password-rule" />
+      <span class="small" id="password-rule" data-for="create">At least 6 characters.</span>
+    </div>
+    <button class="text-btn forgot" type="button" data-mode="reset" data-for="login">Forgot your password?</button>
+    <p class="message" id="account-message" role="status" hidden></p>
+    <button class="btn wide" id="account-submit">Log in</button>
+  </form>
+
+  <p class="switch" data-for="login">New to Axiora? <button class="text-btn" data-mode="create">Create an account</button></p>
+  <p class="switch" data-for="create reset">Already have an account? <button class="text-btn" data-mode="login">Log in</button></p>
+  <p class="small terms" data-for="create">
+    By creating an account you agree to the <a href="/legal#terms">Terms</a> and <a href="/legal#privacy">Privacy Policy</a>.
+  </p>
+</dialog>
+
+<dialog id="profile-dialog" aria-labelledby="profile-title">
+  <button class="icon-btn close" data-close aria-label="Close"><Icon name="tabler:x" /></button>
+  <h2 id="profile-title">Edit profile</h2>
+  <form id="profile-form">
+    <div class="photo">
+      <img id="profile-photo" alt="" width="72" height="72" hidden />
+      <label class="btn outline compact" for="profile-file"><Icon name="tabler:camera" />Choose a photo</label>
+      <input class="sr" id="profile-file" name="avatar" type="file" accept="image/*" />
+    </div>
+    <div class="field">
+      <label for="profile-name">Your name</label>
+      <input id="profile-name" name="display_name" autocomplete="name" required />
+    </div>
+    <p class="message" id="profile-message" role="status" hidden></p>
+    <button class="btn wide">Save</button>
+  </form>
+</dialog>
+
+<style>
+  dialog {
+    width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; padding: 36px;
+    border: 0; border-radius: 6px 56px 6px 6px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow);
+  }
+  dialog::backdrop { background: rgb(11 10 61 / 0.55); }
+  .close { position: absolute; right: 28px; top: 28px; }
+  h2 { font-size: 27px; padding-right: 48px; }
+  h2 + .small { margin-top: 8px; font-size: 15px; }
+  .wide { width: 100%; }
+  #google { margin-top: 24px; }
+  .or { display: flex; align-items: center; gap: 14px; margin-block: 20px; color: var(--muted); font-size: 14px; }
+  .or::before, .or::after { content: ''; flex: 1; border-top: 1px solid var(--line); }
+  form { display: grid; gap: 18px; }
+  #profile-form { margin-top: 24px; }
+  .forgot { justify-self: start; margin-top: -8px; font-size: 15px; }
+  .switch { margin-top: 20px; font-size: 15px; }
+  .terms { margin-top: 12px; }
+  .photo { display: flex; align-items: center; gap: 18px; }
+  .photo img { width: 72px; height: 72px; object-fit: cover; border-radius: 4px 30px 4px 4px; }
+  .photo:focus-within label { outline: 2px solid var(--link); outline-offset: 3px; }
+</style>
+
+<script>
+  import { getCurrentUser } from '../lib/auth';
+  import { API_URL, currentToken, displayName, fetchWithAuth, finishDesktopLogin, rememberDesktopLogin, startSession } from '../scripts/session';
+
+  type Mode = 'login' | 'create' | 'reset';
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const dialog = $<HTMLDialogElement>('account-dialog');
+  const form = $<HTMLFormElement>('account-form');
+  const submit = $<HTMLButtonElement>('account-submit');
+  const password = $<HTMLInputElement>('account-password');
+  let mode: Mode = 'login';
+  let forDesktop = false;
+
+  const words = {
+    login: ['Log in', '', 'Log in'],
+    create: ['Create an account', 'It starts with a free trial. No card needed.', 'Create account'],
+    reset: ['Reset your password', 'We email you a link to choose a new one.', 'Send the link'],
+  } as const;
+
+  function setMode(next: Mode) {
+    mode = next;
+    const [title, note, action] = words[mode];
+    $('account-title').textContent = title;
+    $('account-note').textContent = forDesktop && mode !== 'reset' ? 'This logs you in to the desktop app.' : note;
+    submit.textContent = action;
+    dialog.querySelectorAll<HTMLElement>('[data-for]').forEach((e) => (e.hidden = !e.dataset.for!.split(' ').includes(mode)));
+    $('google').hidden = dialog.querySelector<HTMLElement>('.or')!.hidden = mode === 'reset';
+    password.autocomplete = mode === 'create' ? 'new-password' : 'current-password';
+    say('account-message', '');
+  }
+
+  function open(next: Mode) {
+    setMode(next);
+    if (!dialog.open) dialog.showModal();
+  }
+
+  function say(id: string, text: string, good = false) {
+    const box = $(id);
+    box.textContent = text;
+    box.hidden = !text;
+    box.className = `message ${good ? 'good' : 'bad'}`;
+  }
+
+  const outside = (box: HTMLElement, e: MouseEvent) => {
+    const r = box.getBoundingClientRect();
+    return e.detail > 0 && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
+  };
+
+  document.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement;
+    const opener = target.closest<HTMLElement>('[data-open-account]');
+    if (opener) open(opener.dataset.openAccount as Mode);
+    const switcher = target.closest<HTMLElement>('[data-mode]');
+    if (switcher) setMode(switcher.dataset.mode as Mode);
+    if (target.closest('[data-close]') || (target instanceof HTMLDialogElement && outside(target, e))) target.closest('dialog')?.close();
+  });
+
+  async function post(path: string, body: object) {
+    const res = await fetch(`${API_URL}/api/v1/auth/${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'That did not work. Check your details and try again.');
+    return data;
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const values = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    const email = $<HTMLInputElement>('account-email');
+    if (!email.value || !email.checkValidity()) {
+      say('account-message', 'Enter your email address, like you@company.com.');
+      return email.focus();
+    }
+    if (mode !== 'reset' && password.value.length < 6) {
+      say('account-message', mode === 'create' ? 'Choose a password with at least 6 characters.' : 'Enter your password.');
+      return password.focus();
+    }
+    submit.disabled = true;
+    try {
+      if (mode === 'reset') {
+        await post('password/reset', { email: values.email, redirect_url: `${location.origin}/auth/reset-password` });
+        return say('account-message', 'If that email has an account, the link is on its way. Check your inbox.', true);
+      }
+      const data = mode === 'login'
+        ? await post('signin', { email: values.email, password: values.password })
+        : await post('signup', { email: values.email, password: values.password, user_metadata: { display_name: values.name || values.email.split('@')[0] } });
+      if (mode === 'create' && !data.email_confirmed) {
+        form.reset();
+        return say('account-message', 'Account created. Open the link we emailed you, then log in.', true);
+      }
+      await startSession(data);
+      if (!finishDesktopLogin(data.access_token)) location.reload();
+    } catch (err) {
+      say('account-message', err instanceof TypeError ? 'We could not reach Axiora. Check your connection and try again.' : (err as Error).message);
+    } finally {
+      submit.disabled = false;
+    }
+  });
+
+  $('google').addEventListener('click', async () => {
+    try {
+      const { supabase } = await import('../lib/supabase');
+      const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${location.origin}/auth/callback` } });
+      if (error) throw error;
+    } catch {
+      say('account-message', 'Google login did not open. Try again, or use your email.');
+    }
+  });
+
+  // The desktop app sends people here to log in.
+  const query = new URLSearchParams(location.search);
+  if (query.get('desktop_login') === 'true' && query.get('desktop_callback')) {
+    if (rememberDesktopLogin(query.get('desktop_callback'))) {
+      forDesktop = true;
+      const { supabase } = await import('../lib/supabase');
+      const token = (await currentToken().catch(() => null)) ?? (await supabase.auth.getSession()).data.session?.access_token;
+      if (!token || !finishDesktopLogin(token)) open('login');
+    } else {
+      console.warn('Ignored a desktop login that did not come from Axiora.');
+    }
+  } else if (query.get('account') === 'create' || query.get('account') === 'login') {
+    open(query.get('account') as Mode);
+  }
+
+  // Edit profile
+  const profile = $<HTMLDialogElement>('profile-dialog');
+  const photo = $<HTMLImageElement>('profile-photo');
+  const setPhoto = (src?: string) => {
+    photo.hidden = !src;
+    if (src) photo.src = src;
+  };
+  $('edit-profile')?.addEventListener('click', () => {
+    const user = getCurrentUser();
+    $<HTMLInputElement>('profile-name').value = displayName(user);
+    setPhoto(user?.user_metadata?.picture);
+    say('profile-message', '');
+    profile.showModal();
+  });
+  $<HTMLInputElement>('profile-file').addEventListener('change', (e) => {
+    const file = (e.target as HTMLInputElement).files?.[0];
+    if (file) setPhoto(URL.createObjectURL(file));
+  });
+  $<HTMLFormElement>('profile-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const body = new FormData(e.target as HTMLFormElement);
+    if (!(body.get('avatar') as File)?.size) body.delete('avatar');
+    try {
+      const res = await fetchWithAuth('/api/v1/auth/update-profile', { method: 'PUT', body });
+      if (!res) return say('profile-message', 'Your login has expired. Log in again to save this.');
+      if (!res.ok) throw new Error();
+      localStorage.setItem('user', JSON.stringify((await res.json()).user));
+      location.reload();
+    } catch {
+      say('profile-message', 'Your profile was not saved. Try again.');
+    }
+  });
+</script>

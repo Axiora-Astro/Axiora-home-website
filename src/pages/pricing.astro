@@ -1,269 +1,119 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Header from '../components/widgets/Header.astro';
-import Footer from '../components/widgets/Footer.astro';
-import { Icon } from 'astro-icon/components';
-
-const API_URL = import.meta.env.PUBLIC_API_URL || 'https://api.axiora.software';
+import Logo from '../components/Logo.astro';
+import PageHead from '../components/PageHead.astro';
 ---
 
-<Layout title="Pricing | Axiora" description="Axiora is free to get started. Upgrade for more AI usage, unlimited reports, and priority support. No subscription required to try it.">
-  <Header />
-  
-  <main class="min-h-screen bg-gradient-to-b from-white to-gray-50 dark:from-gray-900 dark:to-gray-800 py-20">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <!-- Header Section -->
-      <div class="text-center mb-16">
-        <h1 class="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4">
-          Simple, Transparent Pricing
-        </h1>
-        <p class="text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-          Choose the plan that fits your needs. All plans include core features.
-        </p>
-        <div class="mt-6 max-w-3xl mx-auto bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
-          <p class="text-sm text-gray-700 dark:text-gray-300">
-            <strong class="text-blue-600 dark:text-blue-400">About Tokens:</strong> Tokens power AI features like data summarization, chat assistant, and dashboard generation. Your data files stay on your device—only AI requests use tokens.
-          </p>
-        </div>
-      </div>
+<Layout title="Pricing | Axiora" description="Axiora pricing: try AI data analysis free for 7 days. Upgrade to Pro for more AI use, more charts and longer chats.">
+  <PageHead title="Start free. Pay when it earns its place." text="Every plan makes the full report: dashboard, summary, recommendations and follow-up answers." />
 
-      <!-- Loading State -->
-      <div id="loading" class="text-center py-12">
-        <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-        <p class="mt-4 text-gray-600 dark:text-gray-400">Loading pricing plans...</p>
-      </div>
-
-      <!-- Error Message -->
-      <div id="error" class="hidden mb-8 p-4 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded-lg"></div>
-
-      <!-- Pricing Cards Container -->
-      <div id="pricing-cards" class="flex flex-wrap justify-center gap-8 hidden"></div>
-      
-      <!-- FAQ Section -->
-      <div class="mt-20 text-center">
-        <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-4">
-          Have questions?
-        </h2>
-        <p class="text-gray-600 dark:text-gray-300 mb-6">
-          We're here to help. Contact our support team for any inquiries.
-        </p>
-        <a 
-          href="#footer" 
-          class="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-colors"
-        >
-          <Icon name="tabler:mail" class="w-5 h-5" />
-          Contact Support
-        </a>
-      </div>
+  <div class="wrap plans-area">
+    <div id="plans-loading" class="loading" role="status"><Logo size={40} />Loading the plans</div>
+    <div id="plans-error" class="message" hidden>
+      <p>The plans did not load. Check your connection and try again, or ask us at <a href="mailto:support@axiora.software">support@axiora.software</a>.</p>
+      <button class="btn outline compact" id="plans-retry">Try again</button>
     </div>
-  </main>
-  
-  <Footer />
+    <div id="plans" hidden></div>
+  </div>
 
-  <script define:vars={{ API_URL }}>
-    // Plan features mapping
-    const planFeatures = {
-      freetrial: [
-        'Export as .axr and PDF',
-        'Maximum 10 chat messages per report',
-        'Upload CSV and Excel files',
-        'Maximum 6 questions per dashboard'
-      ],
-      pro: [
-        'Export as .axr, .twbx, PDF, and PPTX',
-        'Maximum 30 chat messages per report',
-        'CSV, Excel, and Google Sheets',
-        '10 charts per dashboard',
-        'All Free Trial features'
-      ],
-      business: [
-        'Unlimited chat messages per report',
-        'Connect to databases',
-        '20 charts per dashboard',
-        'Advanced chart types',
-        'Early access to new features',
-        'All Pro features'
-      ],
-      developing: [
-        'Full development access',
-        'Unlimited API calls',
-        'All features unlocked',
-        'Direct developer support',
-        'Beta features access',
-        'Custom development'
-      ]
-    };
-
-    // Plan order for display
-    const planOrder = ['freetrial', 'pro', 'business'];
-
-    // Calculate discounted price
-    function getDiscountedPrice(cost, discount) {
-      return cost - (cost * discount / 100);
-    }
-
-    // Create plan card HTML
-    function createPlanCard(plan) {
-      const isComingSoon = plan.availability === 'Comingsoon';
-      const hasDiscount = plan.discount > 0;
-      const discountedPrice = hasDiscount ? getDiscountedPrice(plan.cost, plan.discount) : plan.cost;
-      const planType = plan.type.toLowerCase().replace(' ', '');
-      const features = planFeatures[planType] || [];
-      const isPopular = planType === 'pro';
-      
-      const popularBadge = isPopular ? `
-        <div class="absolute top-0 right-0 bg-blue-500 text-white px-4 py-1 text-sm font-semibold rounded-bl-lg">
-          Popular
-        </div>
-      ` : '';
-      
-      const comingSoonBadge = isComingSoon ? `
-        <div class="absolute top-0 left-0 right-0 bg-yellow-500 text-white text-center py-2 text-sm font-semibold">
-          Coming Soon
-        </div>
-      ` : '';
-      
-      const priceHTML = plan.cost === -1 ? `
-        <div class="text-3xl font-bold text-gray-900 dark:text-white">
-          Contact Us
-        </div>
-      ` : `
-        <div class="flex items-baseline gap-2">
-          ${hasDiscount ? `
-            <span class="text-2xl text-gray-400 dark:text-gray-500 line-through">
-              $${plan.cost.toFixed(2)}
-            </span>
-          ` : ''}
-          <span class="text-4xl font-bold text-gray-900 dark:text-white">
-            $${discountedPrice.toFixed(2)}
-          </span>
-          <span class="text-gray-600 dark:text-gray-400">${planType === 'freetrial' ? '' : '/month'}</span>
-        </div>
-      `;
-      
-      const discountBadge = hasDiscount ? `
-        <div class="mt-2 inline-block bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 px-3 py-1 rounded-full text-sm font-semibold">
-          Save ${plan.discount}%
-        </div>
-      ` : '';
-      
-      const featuresHTML = features.map(feature => `
-        <li class="flex items-start">
-          <svg class="w-5 h-5 text-green-500 mr-3 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
-          </svg>
-          <span class="text-gray-600 dark:text-gray-300">${feature}</span>
-        </li>
-      `).join('');
-      
-      let buttonHTML;
-      if (isComingSoon) {
-        buttonHTML = `
-          <button disabled class="w-full py-3 px-6 rounded-lg font-semibold bg-gray-300 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed">
-            Coming Soon
-          </button>
-        `;
-      } else if (planType === 'developing') {
-        buttonHTML = `
-          <a href="#footer" class="block w-full py-3 px-6 rounded-lg font-semibold text-center bg-purple-600 hover:bg-purple-700 text-white transition-colors">
-            Contact Us
-          </a>
-        `;
-      } else {
-        const buttonClass = isPopular 
-          ? 'bg-blue-600 hover:bg-blue-700 text-white' 
-          : 'bg-gray-900 hover:bg-gray-800 dark:bg-white dark:hover:bg-gray-100 text-white dark:text-gray-900';
-        buttonHTML = `
-          <a href="/coming-soon" class="block w-full py-3 px-6 rounded-lg font-semibold text-center transition-colors ${buttonClass}">
-            Get Started
-          </a>
-        `;
-      }
-      
-      return `
-        <div class="relative bg-white dark:bg-gray-800 rounded-2xl shadow-xl overflow-hidden transition-transform hover:scale-105 ${isPopular ? 'ring-2 ring-blue-500' : ''}">
-          ${popularBadge}
-          ${comingSoonBadge}
-          
-          <div class="p-8 ${isComingSoon ? 'mt-10' : ''}">
-            <h3 class="text-2xl font-bold text-gray-900 dark:text-white capitalize mb-2">
-              ${planType === 'freetrial' ? 'Free Trial' : planType}
-            </h3>
-            
-            <div class="mb-6">
-              ${priceHTML}
-              ${discountBadge}
-            </div>
-            
-            <div class="mb-6 text-gray-600 dark:text-gray-400">
-              <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-              </svg>
-              ${plan.tokens_quota === 999999 ? 'Unlimited' : plan.tokens_quota.toLocaleString()} tokens
-            </div>
-            
-            <ul class="space-y-3 mb-8">
-              ${featuresHTML}
-            </ul>
-            
-            ${buttonHTML}
-          </div>
-        </div>
-      `;
-    }
-
-    // Fetch and render plans
-    async function loadPlans() {
-      const loadingEl = document.getElementById('loading');
-      const errorEl = document.getElementById('error');
-      const cardsEl = document.getElementById('pricing-cards');
-      
-      try {
-        const url = `${API_URL}/api/v1/users/subscription/plans`;
-        console.log('Fetching plans from:', url);
-        
-        const response = await fetch(url);
-        console.log('Response status:', response.status);
-        
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}: ${await response.text()}`);
-        }
-        
-        let plans = await response.json();
-        console.log('Plans fetched:', plans);
-        
-        // Filter out developing plan
-        plans = plans.filter(plan => plan.type !== 'developing');
-        
-        // Sort plans by the defined order
-        plans.sort((a, b) => {
-          const orderA = planOrder.indexOf(a.type);
-          const orderB = planOrder.indexOf(b.type);
-          return orderA - orderB;
-        });
-        
-        if (plans.length === 0) {
-          throw new Error('No subscription plans available');
-        }
-        
-        // Render plans
-        cardsEl.innerHTML = plans.map(plan => createPlanCard(plan)).join('');
-        
-        // Show cards, hide loading
-        loadingEl.classList.add('hidden');
-        cardsEl.classList.remove('hidden');
-        
-      } catch (error) {
-        console.error('Failed to load plans:', error);
-        
-        // Show error
-        loadingEl.classList.add('hidden');
-        errorEl.textContent = `Failed to load pricing plans: ${error.message}`;
-        errorEl.classList.remove('hidden');
-      }
-    }
-
-    // Load plans when page loads
-    loadPlans();
-  </script>
+  <section class="section wrap tokens">
+    <h2>What is a token?</h2>
+    <div>
+      <p>Tokens measure how much the AI reads and writes for you. A summary, a dashboard, recommendations and each chat answer use some. Opening, rearranging and exporting a report uses none.</p>
+      <p>You can see what you have left on your <a href="/usage">usage page</a>.</p>
+      <p>Payments go through Paddle, and you can ask for a refund within 14 days. <a href="/legal#refund">Read the refund policy</a>.</p>
+    </div>
+  </section>
 </Layout>
+
+<style>
+  .plans-area { min-height: 460px; }
+  .message { max-width: 620px; }
+  .message .btn { margin-top: 16px; }
+  #plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; align-items: stretch; }
+  #plans :global(article) { display: flex; flex-direction: column; padding: 32px; border: 1.5px solid var(--line); border-radius: 6px 64px 6px 6px; }
+  #plans :global(article.lead-plan) { border-color: transparent; }
+  #plans :global(h2) { font-size: 24px; }
+  #plans :global(.price) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-top: 18px; }
+  #plans :global(.price b) { font-size: 48px; font-weight: 600; line-height: 1.1; letter-spacing: -0.03em; }
+  #plans :global(.price s) { opacity: 0.75; font-size: 22px; }
+  #plans :global(.quota) { margin-top: 10px; font-weight: 500; }
+  #plans :global(ul) { display: grid; gap: 11px; margin: 26px 0 32px; }
+  #plans :global(li) { display: grid; grid-template-columns: 22px 1fr; line-height: 1.45; }
+  #plans :global(li)::before { content: ''; width: 9px; height: 9px; margin-top: 8px; border-radius: 1px 5px 1px 1px; background: currentColor; }
+  #plans :global(.btn) { width: 100%; margin-top: auto; }
+  .tokens { display: grid; grid-template-columns: 2fr 3fr; gap: 24px clamp(40px, 7vw, 110px); }
+  .tokens p { max-width: 62ch; }
+  .tokens p + p { margin-top: 16px; }
+  @media (max-width: 860px) { .tokens { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  import { API_URL } from '../scripts/session';
+
+  interface Plan { type: string; cost: number; duration_days: number; tokens_quota: number; availability: string; discount: number }
+
+  const details: Record<string, { name: string; features: string[] }> = {
+    freetrial: { name: 'Free trial', features: ['CSV and Excel files', 'Up to 6 questions per dashboard', '10 chat messages per report', 'Export to PDF and .axr'] },
+    pro: { name: 'Pro', features: ['CSV and Excel files', '10 charts per dashboard', '30 chat messages per report', 'Export to PDF, PowerPoint and .axr'] },
+    business: { name: 'Business', features: ['Everything in Pro', '20 charts per dashboard', 'Unlimited chat messages', 'Connect to databases', 'More chart types', 'Early access to new features'] },
+  };
+  const order = Object.keys(details);
+  const key = (p: Plan) => p.type.toLowerCase().replace(/\s/g, '');
+  const money = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
+  const $ = (id: string) => document.getElementById(id)!;
+
+  function el(tag: string, className = '', ...children: (Node | string)[]) {
+    const e = document.createElement(tag);
+    if (className) e.className = className;
+    e.append(...children);
+    return e;
+  }
+
+  function card(plan: Plan) {
+    const { name, features } = details[key(plan)];
+    const lead = key(plan) === 'pro';
+    const free = plan.cost === 0;
+    const soon = plan.availability === 'Comingsoon';
+
+    const price = el('p', 'price');
+    if (plan.discount > 0) price.append(el('s', '', money(plan.cost)));
+    price.append(el('b', '', free ? 'Free' : money(plan.cost * (1 - plan.discount / 100))),
+      free ? `for ${plan.duration_days} days` : plan.discount > 0 ? `a month, ${plan.discount}% off` : 'a month');
+
+    let action: HTMLElement;
+    if (soon) {
+      action = el('span', 'btn', 'Coming soon');
+      action.setAttribute('aria-disabled', 'true');
+    } else if (free) {
+      action = el('button', 'btn outline', 'Create an account');
+      action.dataset.openAccount = 'create';
+    } else {
+      action = el('a', 'btn white', `Get ${name}`);
+      (action as HTMLAnchorElement).href = '/coming-soon';
+    }
+    return el('article', lead ? 'lead-plan fluted on-brand' : '',
+      el('h2', '', name), price,
+      el('p', 'quota', `${plan.tokens_quota.toLocaleString('en-US')} tokens`),
+      el('ul', '', ...features.map((f) => el('li', '', f))), action);
+  }
+
+  async function load() {
+    $('plans-loading').hidden = false;
+    $('plans-error').hidden = true;
+    try {
+      const res = await fetch(`${API_URL}/api/v1/users/subscription/plans`);
+      if (!res.ok) throw new Error();
+      const plans = ((await res.json()) as Plan[]).filter((p) => key(p) in details).sort((a, b) => order.indexOf(key(a)) - order.indexOf(key(b)));
+      if (!plans.length) throw new Error();
+      $('plans').replaceChildren(...plans.map(card));
+      $('plans').hidden = false;
+    } catch {
+      $('plans-error').hidden = false;
+    } finally {
+      $('plans-loading').hidden = true;
+    }
+  }
+  $('plans-retry').addEventListener('click', load);
+  load();
+</script>

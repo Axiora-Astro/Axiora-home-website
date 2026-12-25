@@ -1,0 +1,47 @@
+<section class="band" id="privacy" aria-labelledby="privacy-title">
+  <div class="wrap section">
+    <h2 id="privacy-title">Your file stays on your computer</h2>
+    <p class="lead">To write the report, the AI needs some details from it. Here is what stays and what is sent.</p>
+    <div class="two">
+      <div class="stays">
+        <h3>Stays on your computer</h3>
+        <ul>
+          <li>Your Excel or CSV file</li>
+          <li>Your reports, dashboards and chats</li>
+          <li>The PDF and PowerPoint files you export</li>
+        </ul>
+      </div>
+      <div class="sent">
+        <h3>Sent to the AI</h3>
+        <ul>
+          <li>Column names, totals and averages</li>
+          <li>The most common values in each column</li>
+          <li>Up to five sample rows</li>
+          <li>Your questions, and the results of the queries that answer them</li>
+        </ul>
+        <p class="small">It goes through Axiora’s server to an AI provider. If your file has details you may not share, remove those columns before you open it.</p>
+      </div>
+    </div>
+    <p class="more"><a href="/legal#privacy">Read the privacy policy</a></p>
+  </div>
+</section>
+
+<style>
+  .band { background: var(--panel); }
+  .lead { margin-top: 18px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; margin-top: 52px; }
+  .two > div { padding: clamp(26px, 3.4vw, 48px); }
+  .stays { background: var(--surface); border: 1.5px solid var(--field); border-right: 0; border-radius: 6px 0 0 6px; }
+  .sent { background: var(--tint); border: 1.5px solid var(--field); border-left-style: dashed; border-radius: 0 72px 6px 0; }
+  h3 { font-size: 24px; }
+  ul { display: grid; gap: 14px; margin-top: 22px; }
+  li { display: grid; grid-template-columns: 24px 1fr; font-size: 18px; line-height: 1.45; }
+  li::before { content: ''; width: 9px; height: 9px; margin-top: 9px; border-radius: 1px 5px 1px 1px; background: var(--link); }
+  .small { margin-top: 26px; font-size: 15px; }
+  .more { margin-top: 24px; }
+  @media (max-width: 760px) {
+    .two { grid-template-columns: 1fr; }
+    .stays { border: 1.5px solid var(--field); border-bottom: 0; border-radius: 6px 48px 0 0; }
+    .sent { border: 1.5px solid var(--field); border-top-style: dashed; border-radius: 0 0 6px 6px; }
+  }
+</style>

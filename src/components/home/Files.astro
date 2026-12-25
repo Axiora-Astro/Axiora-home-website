@@ -1,0 +1,66 @@
+---
+const files = [
+  { name: 'Sales', from: 'From your shop, till or online store', ask: ['Which products make the most profit?', 'Which months are slow?', 'Who are our best customers?', 'Do discounts bring in more than they cost?'] },
+  { name: 'Stock', from: 'From your warehouse or supplier list', ask: ['What has not sold for months?', 'Which items run out most often?', 'Which supplier is slowest to deliver?', 'Where is most of our money sitting?'] },
+  { name: 'Bookings', from: 'From your clinic, salon or studio', ask: ['Which days are fully booked?', 'How many people cancel or do not show up?', 'Which service brings in the most?', 'How long do clients wait for a slot?'] },
+  { name: 'Expenses', from: 'From your bank or bookkeeping', ask: ['Where does the money go each month?', 'Which costs are growing fastest?', 'What did we pay for twice?', 'Which months were over budget?'] },
+];
+---
+
+<section class="section wrap" aria-labelledby="files-title">
+  <div class="top">
+    <div>
+      <h2 id="files-title">Works with your Excel and CSV files</h2>
+      <p class="lead">Which file do you have? See what you could ask it.</p>
+    </div>
+    <div role="tablist" aria-labelledby="files-title" id="file-tabs">
+      {files.map((f, i) => (
+        <button role="tab" id={`tab-${i}`} aria-controls={`file-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{f.name}</button>
+      ))}
+    </div>
+  </div>
+  {files.map((f, i) => (
+    <div role="tabpanel" id={`file-${i}`} aria-labelledby={`tab-${i}`} hidden={i > 0}>
+      <p class="small">{f.from}</p>
+      <ul>{f.ask.map((q) => <li>{q}</li>)}</ul>
+    </div>
+  ))}
+</section>
+
+<style>
+  .top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 28px; }
+  h2 { max-width: 16ch; }
+  .lead { margin-top: 18px; }
+  [role='tablist'] { display: flex; flex-wrap: wrap; padding: 4px; border-radius: 4px 22px 4px 4px; background: var(--panel); }
+  [role='tab'] { min-height: 44px; padding: 8px 20px; border: 0; border-radius: 3px 16px 3px 3px; background: none; font-weight: 500; }
+  [role='tab']:hover { color: var(--link); }
+  [role='tab'][aria-selected='true'] { background: var(--brand); color: #fff; }
+  [role='tabpanel'] { margin-top: 48px; }
+  .small { font-size: 16px; }
+  ul { display: grid; grid-template-columns: 1fr 1fr; column-gap: clamp(24px, 4vw, 56px); margin-top: 14px; }
+  li { padding: 18px 0; border-top: 1px solid var(--line); font-size: clamp(19px, 1.7vw, 22px); font-weight: 500; line-height: 1.35; }
+  @media (max-width: 700px) { ul { grid-template-columns: 1fr; } }
+  @media (max-width: 520px) { [role='tab'] { padding-inline: 13px; font-size: 16px; } }
+</style>
+
+<script>
+  const tabs = [...document.querySelectorAll<HTMLElement>('#file-tabs [role=tab]')];
+  const pick = (tab: HTMLElement) => {
+    tabs.forEach((t) => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')!)!.hidden = !on;
+    });
+  };
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => pick(tab));
+    tab.addEventListener('keydown', (e) => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (!step) return;
+      const next = tabs[(i + step + tabs.length) % tabs.length];
+      pick(next);
+      next.focus();
+    });
+  });
+</script>

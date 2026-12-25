@@ -1,0 +1,59 @@
+---
+import { Icon } from 'astro-icon/components';
+import Logo from './Logo.astro';
+
+const social = [
+  { name: 'LinkedIn', href: 'https://www.linkedin.com/company/axiorastro', icon: 'tabler:brand-linkedin' },
+  { name: 'Facebook', href: 'https://www.facebook.com/profile.php?id=61581083394506', icon: 'tabler:brand-facebook' },
+  { name: 'WhatsApp', href: 'https://wa.me/201501118632/?text=Hello%20I%20am%20interested%20in%20your%20app', icon: 'tabler:brand-whatsapp' },
+  { name: 'Email', href: 'mailto:contact@axiora.software', icon: 'tabler:mail' },
+];
+---
+
+<footer id="footer">
+  <div class="wrap grid">
+    <div>
+      <a href="/" class="brand"><Logo size={34} /><span>Axiora</span></a>
+      <p>Data analysis made simple.</p>
+    </div>
+    <nav aria-label="Product">
+      <a href="/features">Features</a>
+      <a href="/pricing">Pricing</a>
+      <a href="/coming-soon">Download</a>
+    </nav>
+    <nav aria-label="Company">
+      <a href="/about">About</a>
+      <a href="/blog">Blog</a>
+      <a href="mailto:support@axiora.software">Support</a>
+    </nav>
+    <nav aria-label="Legal">
+      <a href="/legal#terms">Terms of Service</a>
+      <a href="/legal#privacy">Privacy Policy</a>
+      <a href="/legal#refund">Refund Policy</a>
+    </nav>
+  </div>
+  <div class="wrap last">
+    <p class="small">© {new Date().getFullYear()} Axiora</p>
+    <div class="social">
+      {social.map((s) => (
+        <a class="icon-btn" href={s.href} aria-label={s.name} target={s.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer"><Icon name={s.icon} /></a>
+      ))}
+    </div>
+  </div>
+</footer>
+
+<style>
+  footer { padding-block: 72px 32px; background: var(--panel); }
+  .grid { display: grid; grid-template-columns: 2fr repeat(3, 1fr); gap: 48px 32px; }
+  .brand { display: inline-flex; align-items: center; gap: 12px; color: var(--link); font-size: 25px; font-weight: 600; text-decoration: none; }
+  .grid p { margin-top: 12px; color: var(--muted); }
+  nav { display: grid; gap: 4px; align-content: start; }
+  nav a { padding-block: 5px; color: var(--ink); font-size: 16px; text-decoration: none; }
+  nav a:hover { color: var(--link); text-decoration: underline; }
+  .last { display: flex; align-items: center; justify-content: space-between; margin-top: 64px; }
+  .social { display: flex; gap: 4px; }
+  @media (max-width: 760px) {
+    .grid { grid-template-columns: 1fr 1fr; }
+    .grid > div { grid-column: 1 / -1; }
+  }
+</style>

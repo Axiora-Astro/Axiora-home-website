@@ -1,0 +1,74 @@
+---
+const parts = [
+  { id: 'demo', name: 'Dashboard', text: 'Your numbers as charts' },
+  { id: 'summary', name: 'Summary', text: 'What the charts mean' },
+  { id: 'recommendations', name: 'Recommendations', text: 'What to do next' },
+  { id: 'ask', name: 'Answers', text: 'Ask anything else' },
+];
+---
+
+<section class="section wrap" aria-labelledby="overview-title">
+  <h2 id="overview-title">One file gives you four things</h2>
+  <ul>
+    {parts.map((p) => (
+      <li>
+        <a href={`#${p.id}`}>
+          <span class={`pic ${p.id}`} aria-hidden="true">
+            {p.id === 'demo' && <><i style="height:38%" /><i style="height:62%" /><i style="height:48%" /><i style="height:100%" /></>}
+            {p.id === 'summary' && <><i style="width:100%" /><i style="width:74%" /><i style="width:88%" /><i style="width:46%" /></>}
+            {p.id === 'recommendations' && [3, 2, 1].map((n) => <span><b class:list={[{ on: n > 0 }]} /><b class:list={[{ on: n > 1 }]} /><b class:list={[{ on: n > 2 }]} /><i /></span>)}
+            {p.id === 'ask' && <><i class="q" /><i class="a" /></>}
+          </span>
+          <strong>{p.name}</strong>
+          <span class="text">{p.text}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .section { padding-bottom: 0; }
+  ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 44px; }
+  a { display: block; color: inherit; text-decoration: none; }
+  .pic { display: flex; height: 190px; padding: 40px 44px; border-radius: 4px 48px 4px 4px; background: var(--tint); transition: background-color 150ms; }
+  a:hover .pic { background: color-mix(in srgb, var(--tint), var(--link) 14%); }
+  i { background: var(--link); }
+  .demo { align-items: end; gap: 10px; }
+  .demo i { flex: 1; border-radius: 2px 14px 0 0; }
+  .summary { flex-direction: column; justify-content: center; gap: 13px; }
+  .summary i { height: 9px; border-radius: 2px 5px 2px 2px; opacity: 0.4; }
+  .summary i:first-child { height: 20px; border-radius: 2px 10px 2px 2px; opacity: 1; }
+  .recommendations { flex-direction: column; justify-content: center; gap: 18px; }
+  .recommendations > span { display: grid; grid-template-columns: repeat(3, 15px) 1fr; gap: 4px; align-items: center; }
+  .recommendations b { height: 15px; border-radius: 1px 8px 1px 1px; background: var(--link); opacity: 0.22; }
+  .recommendations .on { opacity: 1; }
+  .recommendations i { height: 9px; margin-left: 10px; border-radius: 2px 5px 2px 2px; opacity: 0.4; }
+  .ask { flex-direction: column; justify-content: center; gap: 12px; }
+  .ask .q { width: 62%; height: 34px; margin-left: auto; border-radius: 3px 16px 3px 3px; }
+  .ask .a { width: 82%; height: 50px; border-radius: 3px 20px 3px 3px; background: var(--surface); }
+  strong { display: block; margin-top: 20px; font-size: clamp(21px, 1.9vw, 26px); font-weight: 600; line-height: 1.25; letter-spacing: -0.015em; }
+  a:hover strong { color: var(--link); }
+  .text { display: block; margin-top: 4px; color: var(--muted); font-size: 18px; }
+  @media (max-width: 1020px) { ul { grid-template-columns: 1fr 1fr; gap: 36px 20px; } }
+  @media (max-width: 560px) {
+    ul { grid-template-columns: 1fr; gap: 0; margin-top: 28px; border-bottom: 1px solid var(--line); }
+    a { display: grid; grid-template-columns: 104px 1fr; column-gap: 20px; padding: 16px 0; border-top: 1px solid var(--line); }
+    .pic { grid-row: 1 / 3; height: 84px; padding: 16px 18px; border-radius: 4px 24px 4px 4px; }
+    .demo { gap: 5px; }
+    .demo i { border-top-right-radius: 7px; }
+    .summary { gap: 7px; }
+    .summary i { height: 5px; }
+    .summary i:first-child { height: 11px; }
+    .recommendations { gap: 9px; }
+    .recommendations > span { grid-template-columns: repeat(3, 9px) 1fr; gap: 3px; }
+    .recommendations b { height: 9px; }
+    .recommendations i { height: 5px; margin-left: 5px; }
+    .ask { gap: 7px; }
+    .ask .q { height: 17px; }
+    .ask .a { height: 25px; }
+    strong { margin: 0; align-self: end; font-size: 21px; }
+    .text { margin: 0; font-size: 17px; }
+  }
+  @media (max-width: 360px) { a { grid-template-columns: 84px 1fr; column-gap: 16px; } .pic { padding: 16px 12px; } strong { font-size: 20px; } }
+</style>

@@ -1,121 +1,98 @@
 ---
+import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
-import Header from '../components/widgets/Header.astro';
-import Customers from '../components/widgets/Customers.astro';
-import Footer from '../components/widgets/Footer.astro';
-import { Icon } from 'astro-icon/components';
+import PageHead from '../components/PageHead.astro';
+import Privacy from '../components/Privacy.astro';
+import Close from '../components/Close.astro';
+import dashboard from '../assets/app/dashboard.png';
+import questions from '../assets/app/questions.png';
+import layout from '../assets/app/layout.png';
+import summary from '../assets/app/summary.png';
+import recommendations from '../assets/app/recommendations.png';
+import ask from '../assets/app/ask.png';
+import data from '../assets/app/data.png';
+import dark from '../assets/app/dashboard-dark.png';
+
+// from: which part of the screen a phone shows, so that no text is cut on the left.
+const parts: { id: string; img: ImageMetadata; alt: string; title: string; text: string; from?: number }[] = [
+  { id: 'questions', img: questions, from: 81, alt: 'The question list in Axiora, with seven questions ticked.', title: 'Questions come first', text: 'Axiora reads your file and suggests what to ask. Tick the ones you want, write your own, or import a list from Word. Each question becomes one chart.' },
+  { id: 'layout', img: layout, alt: 'A dashboard being rearranged, with arrows to move and resize each chart.', title: 'Arrange it your way', text: 'Drag a chart to move it. Make the important ones wider. Every chart can also turn into a table of its numbers.' },
+  { id: 'summary', img: summary, alt: 'The summary page, starting with the conclusion.', title: 'A summary that starts with the answer', text: 'The conclusion comes first. Key numbers, findings and notes about your data follow.' },
+  { id: 'recommendations', img: recommendations, alt: 'The recommendations page with quick wins and a high priority recommendation.', title: 'Advice you can act on', text: 'Quick wins for this week, then recommendations by priority. Each says what to do, why, what to expect and what to track.' },
+  { id: 'ask', img: ask, from: 100, alt: 'A follow-up question about tables, answered beside the dashboard.', title: 'Follow-up questions', text: 'Ask in your own words, right beside the report. You can open the query behind an answer to see how it was worked out.' },
+  { id: 'data', img: data, alt: 'The rows of the file, shown in a table.', title: 'Your rows, always at hand', text: 'The data page shows your file as it is, so you can check a number against its source.' },
+];
+const more = [
+  ['Add context', 'Tell Axiora what matters in your business. It uses that in everything it writes.'],
+  ['Export', 'Save the report as a PDF or a PowerPoint file with charts you can still edit.'],
+  ['Share', 'Send an .axr file. Someone else with Axiora opens the same report and keeps working on it.'],
+  ['Come back later', 'Every report is saved on your computer. Reopen it whenever you need it.'],
+  ['Keep working', 'You can move between pages while a chart or summary is being made.'],
+];
 ---
 
-<Layout
-  title="Features | Axiora"
-  description="Explore Axiora's full feature set: interactive dashboards, AI-powered analysis, business recommendations, export to PDF and PowerPoint, and complete data privacy."
->
-  <Header />
+<Layout title="Features | Axiora" description="Axiora’s features: interactive dashboards from Excel and CSV files, AI summaries, business recommendations, questions in plain words, and PDF and PowerPoint export.">
+  <PageHead title="Everything in the report" text="Screens from the app, with a sample report about one shop’s orders." />
 
-  <main>
-    <section class="py-20 bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-gray-900 dark:via-blue-900/20 dark:to-purple-900/20">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <h1 class="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-6">
-          Everything you need to understand your data
-        </h1>
-        <p class="text-xl text-gray-600 dark:text-gray-300 max-w-3xl mx-auto">
-          Axiora is purpose-built for data analysis — not adapted from a general-purpose tool. Every feature exists to get you from a spreadsheet to a decision faster.
-        </p>
-      </div>
-    </section>
+  <div class="wrap main-shot">
+    <Image src={dashboard} widths={[800, 1400, 2200]} sizes="(max-width: 1300px) 92vw, 1240px" loading="eager" alt="A finished dashboard in Axiora: four key figures above charts of sales and profit." />
+  </div>
 
-    <Customers />
-
-    <section class="py-20 bg-white dark:bg-gray-900">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-
-          <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
-            <div class="bg-blue-100 dark:bg-blue-900 p-3 rounded-lg w-fit mb-4">
-              <Icon name="tabler:upload" class="w-6 h-6 text-blue-600 dark:text-blue-400" />
-            </div>
-            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">Upload & Go</h3>
-            <p class="text-gray-600 dark:text-gray-300">Drag and drop a CSV or Excel file and Axiora identifies the business domain, process, and relevant analysis questions automatically. No setup, no configuration.</p>
-          </div>
-
-          <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
-            <div class="bg-blue-100 dark:bg-blue-900 p-3 rounded-lg w-fit mb-4">
-              <Icon name="tabler:chart-bar" class="w-6 h-6 text-blue-600 dark:text-blue-400" />
-            </div>
-            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">Interactive Dashboard</h3>
-            <p class="text-gray-600 dark:text-gray-300">Every analysis question becomes an interactive chart. Charts are selected by analytical standards — not aesthetics — so each visualization actually answers its question.</p>
-          </div>
-
-          <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
-            <div class="bg-blue-100 dark:bg-blue-900 p-3 rounded-lg w-fit mb-4">
-              <Icon name="tabler:bulb" class="w-6 h-6 text-blue-600 dark:text-blue-400" />
-            </div>
-            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">Business Recommendations</h3>
-            <p class="text-gray-600 dark:text-gray-300">Axiora doesn't just show you charts — it interprets them. Get actionable next steps derived from what the data actually shows, written in plain language.</p>
-          </div>
-
-          <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
-            <div class="bg-blue-100 dark:bg-blue-900 p-3 rounded-lg w-fit mb-4">
-              <Icon name="tabler:message-circle" class="w-6 h-6 text-blue-600 dark:text-blue-400" />
-            </div>
-            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">AI Chat Assistant</h3>
-            <p class="text-gray-600 dark:text-gray-300">Ask anything about your data in plain English. The built-in assistant has full context of your report and responds with specific, grounded answers — not generic summaries.</p>
-          </div>
-
-          <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
-            <div class="bg-blue-100 dark:bg-blue-900 p-3 rounded-lg w-fit mb-4">
-              <Icon name="tabler:shield-check" class="w-6 h-6 text-blue-600 dark:text-blue-400" />
-            </div>
-            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">Complete Data Privacy</h3>
-            <p class="text-gray-600 dark:text-gray-300">Your files never leave your machine. Axiora processes everything locally — no cloud uploads, no server storage, no third-party access to your data. Ever.</p>
-          </div>
-
-          <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
-            <div class="bg-blue-100 dark:bg-blue-900 p-3 rounded-lg w-fit mb-4">
-              <Icon name="tabler:file-export" class="w-6 h-6 text-blue-600 dark:text-blue-400" />
-            </div>
-            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">Export to PDF & PowerPoint</h3>
-            <p class="text-gray-600 dark:text-gray-300">Export your full report as a professional PDF or PowerPoint presentation. Share findings with stakeholders in the format they expect, without reformatting anything manually.</p>
-          </div>
-
-          <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
-            <div class="bg-blue-100 dark:bg-blue-900 p-3 rounded-lg w-fit mb-4">
-              <Icon name="tabler:share" class="w-6 h-6 text-blue-600 dark:text-blue-400" />
-            </div>
-            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">Share Reports (.axr)</h3>
-            <p class="text-gray-600 dark:text-gray-300">Share a complete report with teammates using the .axr format. Recipients can open, explore, and modify it — with the AI fully aware of the original data context.</p>
-          </div>
-
-          <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
-            <div class="bg-blue-100 dark:bg-blue-900 p-3 rounded-lg w-fit mb-4">
-              <Icon name="tabler:history" class="w-6 h-6 text-blue-600 dark:text-blue-400" />
-            </div>
-            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">Analysis History</h3>
-            <p class="text-gray-600 dark:text-gray-300">Every report is saved locally. Revisit, compare, and build on previous analyses without starting from scratch.</p>
-          </div>
-
-          <div class="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
-            <div class="bg-blue-100 dark:bg-blue-900 p-3 rounded-lg w-fit mb-4">
-              <Icon name="tabler:rocket" class="w-6 h-6 text-blue-600 dark:text-blue-400" />
-            </div>
-            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">Fast & Offline</h3>
-            <p class="text-gray-600 dark:text-gray-300">Because analysis runs locally, Axiora is fast and works without an internet connection. No latency, no service outages, no waiting for a remote server.</p>
-          </div>
-
+  <div class="wrap parts">
+    {parts.map((p) => (
+      <section id={p.id}>
+        <div>
+          <h2>{p.title}</h2>
+          <p>{p.text}</p>
         </div>
-      </div>
-    </section>
+        <Image src={p.img} widths={[700, 1100, 1700]} sizes="(max-width: 900px) 150vw, 780px" alt={p.alt} style={`--from:${p.from ?? 47}%`} />
+      </section>
+    ))}
+  </div>
 
-    <section class="py-20 bg-blue-600 text-white">
-      <div class="max-w-3xl mx-auto px-4 text-center">
-        <h2 class="text-3xl font-bold mb-4">Ready to see it in action?</h2>
-        <p class="text-xl text-blue-100 mb-8">Download Axiora and run your first analysis in under five minutes.</p>
-        <a href="/coming-soon" class="inline-block px-8 py-3 bg-white text-blue-600 font-semibold rounded-lg hover:bg-blue-50 transition-colors">
-          Download Axiora
-        </a>
-      </div>
-    </section>
-  </main>
+  <section class="night">
+    <div class="wrap">
+      <h2>Easy on the eyes at night</h2>
+      <Image src={dark} widths={[800, 1400, 2200]} sizes="(max-width: 1100px) 92vw, 1000px" alt="The same dashboard in the dark theme." />
+    </div>
+  </section>
 
-  <Footer />
+  <section class="section wrap more">
+    <h2>And the useful extras</h2>
+    <dl>{more.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}</dl>
+  </section>
+
+  <Privacy />
+  <div class="gap"></div>
+  <Close />
 </Layout>
+
+<style>
+  .main-shot img, .parts img, .night img { width: 100%; border: 1px solid var(--line); }
+  .main-shot img { border-radius: 6px clamp(36px, 6vw, 72px) 6px 6px; box-shadow: var(--shadow); }
+  .parts { display: grid; gap: clamp(72px, 9vw, 128px); padding-block: clamp(80px, 10vw, 144px); }
+  .parts section { display: grid; grid-template-columns: 4fr 8fr; gap: 32px clamp(32px, 5vw, 72px); align-items: center; }
+  .parts section:nth-child(even) { grid-template-columns: 8fr 4fr; }
+  .parts section:nth-child(even) > div { order: 1; }
+  .parts h2 { font-size: clamp(26px, 2.7vw, 36px); }
+  .parts p { margin-top: 16px; color: var(--muted); }
+  .parts img { border-radius: 4px clamp(28px, 4vw, 48px) 4px 4px; }
+  .night { padding-top: clamp(64px, 8vw, 112px); overflow: hidden; background: #0b0c12; color: #e4e6f0; }
+  .night h2 { margin-bottom: 44px; }
+  .night img { width: min(100%, 1000px); margin-left: auto; border-color: #2c2f40; border-bottom: 0; border-radius: 6px clamp(36px, 6vw, 72px) 0 0; }
+  .more { display: grid; grid-template-columns: 2fr 3fr; gap: 36px clamp(40px, 7vw, 110px); }
+  .more dl div { display: grid; grid-template-columns: 190px 1fr; gap: 4px 24px; padding: 20px 0; border-top: 1px solid var(--line); }
+  dt { font-size: 19px; font-weight: 600; }
+  dd { color: var(--muted); }
+  .gap { height: clamp(72px, 9vw, 128px); }
+  @media (max-width: 900px) {
+    .parts section, .parts section:nth-child(even), .more { grid-template-columns: 1fr; }
+    .parts section:nth-child(even) > div { order: 0; }
+  }
+  /* On a phone, show part of the screen at a size people can read. */
+  @media (max-width: 640px) {
+    .parts img { aspect-ratio: 1; object-fit: cover; object-position: var(--from) 0; }
+    .main-shot img { aspect-ratio: 4 / 5; object-fit: cover; object-position: 34% 0; }
+  }
+  @media (max-width: 560px) { .more dl div { grid-template-columns: 1fr; } }
+</style>

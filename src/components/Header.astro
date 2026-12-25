@@ -1,0 +1,161 @@
+---
+import { Icon } from 'astro-icon/components';
+import Logo from './Logo.astro';
+import AccountDialogs from './AccountDialogs.astro';
+
+const links = [
+  { href: '/features', label: 'Features' },
+  { href: '/pricing', label: 'Pricing' },
+  { href: '/blog', label: 'Blog' },
+  { href: '/about', label: 'About' },
+];
+const here = Astro.url.pathname.replace(/\/$/, '');
+---
+
+<header>
+  <div class="wrap bar">
+    <a href="/" class="brand"><Logo size={30} /><span>Axiora</span></a>
+
+    <nav aria-label="Main" id="site-nav">
+      {links.map((l) => (
+        <a href={l.href} aria-current={here.startsWith(l.href) ? 'page' : undefined}>{l.label}</a>
+      ))}
+    </nav>
+
+    <div class="actions">
+      <button class="icon-btn" id="theme-toggle" aria-label="Switch between light and dark">
+        <Icon name="tabler:moon" class="to-dark" /><Icon name="tabler:sun" class="to-light" />
+      </button>
+      <button class="btn ghost compact" data-open-account="login" data-logged-out>Log in</button>
+      <button class="btn compact create" data-open-account="create" data-logged-out>Create an account</button>
+
+      <div class="account" data-logged-in hidden>
+        <button class="who" id="account-button" aria-expanded="false" aria-controls="account-menu">
+          <span class="initial" id="account-initial"></span>
+          <span id="account-name"></span>
+          <Icon name="tabler:chevron-down" />
+        </button>
+        <div class="menu" id="account-menu" hidden>
+          <a href="/usage"><Icon name="tabler:chart-bar" />Plan and usage</a>
+          <button id="edit-profile"><Icon name="tabler:user-edit" />Edit profile</button>
+          <button id="log-out"><Icon name="tabler:logout" />Log out</button>
+        </div>
+      </div>
+
+      <button class="icon-btn burger" id="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">
+        <Icon name="tabler:menu-2" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<AccountDialogs />
+
+<style>
+  header { position: sticky; top: 0; z-index: 40; background: var(--surface); }
+  .bar { display: flex; align-items: center; gap: 36px; height: 72px; }
+  .brand {
+    display: flex; align-items: center; gap: 11px;
+    color: var(--link); font-size: 22px; font-weight: 600; letter-spacing: -0.01em; text-decoration: none;
+  }
+  nav { display: flex; gap: 4px; }
+  nav a {
+    padding: 8px 14px; border-radius: 4px 14px 4px 4px;
+    color: var(--ink); font-size: 16px; text-decoration: none;
+  }
+  nav a:hover { background: var(--tint); }
+  nav a[aria-current] { color: var(--link); font-weight: 500; }
+  .actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+  .to-light, :global(.dark) .to-dark { display: none; }
+  :global(.dark) .to-light { display: block; }
+  .burger { display: none; }
+
+  .account { position: relative; }
+  .who {
+    display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 6px;
+    border: 0; border-radius: 4px 16px 4px 4px; background: transparent; font-size: 15px;
+  }
+  .who:hover { background: var(--tint); }
+  .who > span:nth-child(2) { max-width: 16ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .who svg { width: 16px; }
+  .initial {
+    display: grid; place-items: center; width: 30px; height: 30px;
+    border-radius: 3px 14px 3px 3px; background: var(--brand); color: #fff; font-weight: 600; font-size: 14px;
+  }
+  .menu {
+    position: absolute; right: 0; top: calc(100% + 8px); width: 220px; padding: 8px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 6px 24px 6px 6px; box-shadow: var(--shadow);
+  }
+  .menu a, .menu button {
+    display: flex; align-items: center; gap: 11px; width: 100%; padding: 10px 12px;
+    border: 0; border-radius: 4px; background: none; color: var(--ink); font-size: 15px; text-align: left; text-decoration: none;
+  }
+  .menu a:hover, .menu button:hover { background: var(--tint); }
+  .menu svg { width: 19px; height: 19px; color: var(--link); }
+
+  @media (max-width: 860px) {
+    .bar { gap: 12px; }
+    .burger { display: inline-grid; }
+    nav {
+      position: absolute; inset: 72px 0 auto; display: none; flex-direction: column; gap: 0;
+      padding: 8px var(--gutter) 24px; background: var(--surface); box-shadow: var(--shadow);
+    }
+    nav.open { display: flex; }
+    nav a { padding: 14px 0; border-bottom: 1px solid var(--line); border-radius: 0; font-size: 19px; }
+    nav a:hover { background: none; color: var(--link); }
+  }
+  @media (max-width: 560px) {
+    .create { display: none; }
+    .who > span:nth-child(2) { display: none; }
+  }
+</style>
+
+<script>
+  import { getCurrentUser, isLoggedIn, signOut } from '../lib/auth';
+  import { displayName } from '../scripts/session';
+
+  const $ = (id: string) => document.getElementById(id)!;
+
+  $('theme-toggle').addEventListener('click', () => {
+    const dark = document.documentElement.classList.toggle('dark');
+    localStorage.setItem('theme', dark ? 'dark' : 'light');
+  });
+
+  const nav = $('site-nav');
+  const showNav = (open: boolean) => {
+    nav.classList.toggle('open', open);
+    $('nav-toggle').setAttribute('aria-expanded', String(open));
+  };
+  $('nav-toggle').addEventListener('click', () => showNav(!nav.classList.contains('open')));
+
+  if (isLoggedIn()) {
+    document.querySelectorAll<HTMLElement>('[data-logged-out]').forEach((e) => (e.hidden = true));
+    document.querySelectorAll<HTMLElement>('[data-logged-in]').forEach((e) => (e.hidden = false));
+    const name = displayName(getCurrentUser());
+    $('account-name').textContent = name;
+    $('account-initial').textContent = name[0].toUpperCase();
+  }
+
+  const button = $('account-button');
+  const menu = $('account-menu');
+  const show = (open: boolean) => {
+    menu.hidden = !open;
+    button.setAttribute('aria-expanded', String(open));
+  };
+  button.addEventListener('click', () => show(menu.hidden));
+  document.addEventListener('click', (e) => {
+    if (!button.parentElement!.contains(e.target as Node)) show(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (!menu.hidden) {
+      show(false);
+      button.focus();
+    }
+    if (nav.classList.contains('open')) {
+      showNav(false);
+      $('nav-toggle').focus();
+    }
+  });
+  $('log-out').addEventListener('click', () => signOut());
+</script>

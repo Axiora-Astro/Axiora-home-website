@@ -1,0 +1,165 @@
+---
+import { Icon } from 'astro-icon/components';
+
+const chats = [
+  {
+    q: 'Why do tables lose money?',
+    a: 'Because of discounts. Tables sold with 20% off or less made $12,973. Tables with a bigger discount lost $30,698.',
+    sql: "SELECT discount > 0.2 AS big_discount, SUM(profit)\nFROM superstore\nWHERE sub_category = 'Tables'\nGROUP BY 1",
+  },
+  {
+    q: 'Which state lost the most?',
+    a: 'Texas, with a loss of $25,729. Ohio lost $16,971 and Pennsylvania lost $15,560.',
+    sql: 'SELECT state, SUM(profit) AS profit\nFROM superstore\nGROUP BY state\nORDER BY profit\nLIMIT 3',
+  },
+  {
+    q: 'When are we busiest?',
+    a: 'From October to December. It was the best quarter for sales in all four years, and November is the best month overall.',
+    sql: 'SELECT month(order_date) AS month, SUM(sales)\nFROM superstore\nGROUP BY month\nORDER BY 2 DESC',
+  },
+];
+---
+
+<section class="section wrap summary" id="summary" aria-labelledby="summary-title">
+  <div class="intro">
+    <h2 id="summary-title">A summary in plain words</h2>
+    <p class="lead">You don’t have to read the charts. Axiora writes what they mean, with the conclusion first.</p>
+  </div>
+  <figure class="page">
+    <figcaption>Example summary, superstore.csv</figcaption>
+    <h3>Conclusion</h3>
+    <p class="big">The shop is growing, but big discounts eat its profit.</p>
+    <dl>
+      <div><dt>Lost on discounts over 20%</dt><dd class="loss">−$135,376</dd></div>
+      <div><dt>Made on everything else</dt><dd>$421,773</dd></div>
+    </dl>
+  </figure>
+</section>
+
+<section class="advice-band" id="recommendations">
+  <div class="wrap section advice">
+    <div class="intro">
+      <h2>Recommendations on what to do next</h2>
+      <p class="lead">Axiora tells you what to change in your business, most important first. Each one comes with its reason and steps.</p>
+    </div>
+    <div class="list">
+      <p class="example">Example recommendations, superstore.csv</p>
+      <details open name="advice">
+        <summary><span class="level" aria-hidden="true"><i></i><i></i><i></i></span><span>Stop routine discounts above 20%<small>High priority</small></span><Icon name="tabler:chevron-down" /></summary>
+        <div class="body">
+          <p>Make 20% the most a salesperson can offer without approval. The 1,393 order lines above it lost $135,376.</p>
+          <ol>
+            <li>Set the limit and tell the sales team why.</li>
+            <li>Review every exception at the end of the week.</li>
+            <li>Compare profit with the same month last year.</li>
+          </ol>
+        </div>
+      </details>
+      <details name="advice">
+        <summary><span class="level" aria-hidden="true"><i></i><i></i><i></i></span><span>Reprice tables, or stop selling some<small>High priority</small></span><Icon name="tabler:chevron-down" /></summary>
+        <div class="body">
+          <p>Tables sold for $206,966 and still lost $17,725. More than half of the lines had a discount above 20%.</p>
+          <ol>
+            <li>Find the tables that only sell at a big discount.</li>
+            <li>Raise their price or stop stocking them.</li>
+          </ol>
+        </div>
+      </details>
+      <details name="advice">
+        <summary><span class="level" aria-hidden="true"><i></i><i></i><i class="off"></i></span><span>Sell more copiers and accessories<small>Medium priority</small></span><Icon name="tabler:chevron-down" /></summary>
+        <div class="body">
+          <p>They made a third of all profit from 14% of sales. Each extra sale adds more than most other products do.</p>
+          <ol><li>Offer accessories with every phone and copier.</li></ol>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="section wrap talk" id="ask" aria-labelledby="ask-title">
+  <div class="window" id="chat" aria-live="polite">
+    {chats.map((c, i) => (
+      <div data-chat={i} hidden={i > 0}>
+        <p class="me">{c.q}</p>
+        <div class="reply">
+          <p>{c.a}</p>
+          <details><summary class="text-btn">Show the query</summary><pre><code>{c.sql}</code></pre></details>
+        </div>
+      </div>
+    ))}
+  </div>
+  <div class="prompts">
+    <h2 id="ask-title">Ask about your data</h2>
+    <p class="lead">Type a question the way you would ask a colleague. Axiora finds the answer in your file. Try one:</p>
+    <ul>
+      {chats.map((c, i) => <li><button data-ask={i} aria-pressed={i === 0 ? 'true' : 'false'}>{c.q}</button></li>)}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .summary { display: grid; grid-template-columns: 2fr 3fr; gap: 40px clamp(40px, 7vw, 110px); align-items: center; }
+  .summary h2 { margin-bottom: 18px; }
+  .page { padding: clamp(24px, 3.4vw, 48px); border-radius: 6px 80px 6px 6px; box-shadow: var(--shadow); border: 1px solid var(--line); }
+  figcaption, .example { color: var(--muted); font-size: 15px; }
+  .example { margin-bottom: 14px; }
+  .page h3 { margin-top: 26px; color: var(--link); }
+  .page dl { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
+  .page dt { color: var(--muted); font-size: 16px; line-height: 1.4; }
+  .page dd { font-size: clamp(25px, 2.8vw, 36px); font-weight: 600; line-height: 1.3; letter-spacing: -0.03em; }
+  .page .loss { color: var(--negative-ink); }
+  .big { margin-top: 8px; font-size: clamp(25px, 3vw, 40px); font-weight: 500; line-height: 1.32; letter-spacing: -0.018em; }
+
+  .advice-band { background: var(--panel); }
+  .advice { display: grid; grid-template-columns: 2fr 3fr; gap: 40px clamp(40px, 7vw, 110px); }
+  .advice h2 { margin-bottom: 18px; }
+  .list details { border-top: 1px solid var(--line); }
+  .list details:last-child { border-bottom: 1px solid var(--line); }
+  .list summary {
+    display: grid; grid-template-columns: 44px 1fr 22px; gap: 14px; align-items: center; padding: 22px 0;
+    font-size: 21px; font-weight: 600; line-height: 1.3; cursor: pointer; list-style: none;
+  }
+  .list summary::-webkit-details-marker { display: none; }
+  .list summary:hover { color: var(--link); }
+  .list summary svg { color: var(--link); transition: rotate 200ms; }
+  .list details[open] summary svg { rotate: 180deg; }
+  .level { display: flex; gap: 3px; }
+  .level i { width: 12px; height: 12px; border-radius: 1px 7px 1px 1px; background: var(--link); }
+  .level .off { background: var(--line); }
+  .list small { display: block; margin-top: 2px; color: var(--muted); font-size: 15px; font-weight: 400; }
+  .body { padding: 0 36px 28px 58px; }
+  .body ol { display: grid; gap: 8px; margin-top: 16px; counter-reset: step; }
+  .body li { display: grid; grid-template-columns: 24px 1fr; counter-increment: step; }
+  .body li::before { content: counter(step); color: var(--link); font-weight: 600; }
+
+  .talk { display: grid; grid-template-columns: 1fr 1fr; gap: 48px clamp(40px, 7vw, 110px); align-items: center; }
+  .window { min-height: 350px; padding: clamp(20px, 3vw, 36px); border: 1px solid var(--line); border-radius: 6px 72px 6px 6px; }
+  .me { width: fit-content; margin: 24px 0 16px auto; padding: 12px 18px; border-radius: 4px 20px 4px 4px; background: var(--brand); color: #fff; font-weight: 500; }
+  .reply { padding: 20px 24px; border-radius: 4px 32px 4px 4px; background: var(--panel); }
+  .reply details { margin-top: 12px; }
+  .reply summary { width: fit-content; list-style: none; cursor: pointer; }
+  .reply summary::-webkit-details-marker { display: none; }
+  pre { margin: 10px 0 0; padding: 14px 16px; overflow-x: auto; border-radius: 4px; background: var(--surface); font: 14px/1.6 ui-monospace, 'SF Mono', Consolas, monospace; }
+  .prompts h2 { margin-bottom: 16px; }
+  .prompts ul { margin-top: 24px; }
+  .prompts li { border-top: 1px solid var(--line); }
+  .prompts li:last-child { border-bottom: 1px solid var(--line); }
+  .prompts button { width: 100%; padding: 16px 12px; border: 0; background: none; font-size: 18px; font-weight: 500; text-align: left; }
+  .prompts button:hover { color: var(--link); }
+  .prompts button[aria-pressed='true'] { background: var(--tint); color: var(--link); }
+  @media (max-width: 860px) {
+    .summary, .advice, .talk { grid-template-columns: 1fr; }
+    .prompts { order: -1; }
+    .body { padding: 0 0 26px; }
+  }
+</style>
+
+<script>
+  const chat = document.getElementById('chat')!;
+  document.querySelectorAll<HTMLElement>('[data-ask]').forEach((b, _, all) =>
+    b.addEventListener('click', () => {
+      all.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+      chat.querySelectorAll<HTMLElement>('[data-chat]').forEach((c) => (c.hidden = c.dataset.chat !== b.dataset.ask));
+    }),
+  );
+</script>

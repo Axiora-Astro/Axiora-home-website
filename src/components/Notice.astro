@@ -1,0 +1,20 @@
+---
+import Logo from './Logo.astro';
+interface Props { title: string; id?: string; hidden?: boolean }
+const { title, id, hidden } = Astro.props;
+---
+
+<div class="notice" id={id} hidden={hidden}>
+  <Logo size={72} class="mark" />
+  <h1>{title}</h1>
+  <div class="body"><slot /></div>
+</div>
+
+<style>
+  .notice { width: min(100% - 40px, 620px); margin-inline: auto; padding-block: clamp(72px, 14vh, 170px); }
+  .notice :global(.mark) { color: var(--link); }
+  h1 { margin-top: 32px; font-size: clamp(34px, 5vw, 54px); }
+  .body { margin-top: 18px; color: var(--muted); font-size: 18px; }
+  .body :global(.buttons) { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  .body :global(form) { display: grid; gap: 18px; max-width: 420px; margin-top: 26px; color: var(--ink); }
+</style>

@@ -1,0 +1,37 @@
+---
+import Logo from './Logo.astro';
+interface Props { title?: string; text?: string }
+const {
+  title = 'Bring a spreadsheet. Leave with a report.',
+  text = 'The download is not public yet. Create your account now, and it will be ready when the app is.',
+} = Astro.props;
+---
+
+<section class="wrap outer">
+  <div class="close fluted on-brand">
+    <div>
+      <h2>{title}</h2>
+      <p>{text}</p>
+      <div class="buttons">
+        <button class="btn white" data-open-account="create" data-logged-out>Create an account</button>
+        <a class="btn white" href="/usage" data-logged-in hidden>See your plan</a>
+        <a class="btn clear" href="mailto:contact@axiora.software?subject=Early%20access%20to%20Axiora">Ask for early access</a>
+      </div>
+    </div>
+    <Logo size={300} class="mark" />
+  </div>
+</section>
+
+<style>
+  .outer { padding-bottom: clamp(72px, 9vw, 128px); }
+  .close {
+    --flute-width: 118px;
+    display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 48px;
+    padding: clamp(36px, 6vw, 84px); border-radius: 6px clamp(72px, 13vw, 180px) 6px 6px;
+  }
+  h2 { max-width: 19ch; font-size: clamp(34px, 4.6vw, 60px); line-height: 1.06; letter-spacing: -0.03em; }
+  p { max-width: 46ch; margin-top: 20px; font-size: 18px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+  .close :global(.mark) { width: clamp(120px, 20vw, 260px); }
+  @media (max-width: 760px) { .close { grid-template-columns: 1fr; } .close :global(.mark) { display: none; } }
+</style>
