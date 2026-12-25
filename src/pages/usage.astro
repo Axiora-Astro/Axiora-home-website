@@ -1,14 +1,16 @@
 ---
+import { Icon } from 'astro-icon/components';
 import Layout from '../layouts/Layout.astro';
 import Logo from '../components/Logo.astro';
 import PageHead from '../components/PageHead.astro';
 
+// The same icons as in the app.
 const counts = [
-  ['reports_created', 'Reports'],
-  ['dashboards_created', 'Dashboards'],
-  ['summaries_created', 'Summaries'],
-  ['recommendations_created', 'Recommendation sets'],
-  ['chat_messages', 'Chat messages'],
+  ['reports_created', 'Reports', 'folder-open'],
+  ['dashboards_created', 'Dashboards', 'layout-dashboard'],
+  ['summaries_created', 'Summaries', 'file-text'],
+  ['recommendations_created', 'Recommendations', 'circle-check'],
+  ['chat_messages', 'Chat messages', 'message'],
 ];
 ---
 
@@ -51,7 +53,7 @@ const counts = [
             <label><input type="radio" name="period" value="all_time" /><span>All time</span></label>
           </fieldset>
         </div>
-        <dl id="counts">{counts.map(([key, label]) => <div><dt>{label}</dt><dd data-count={key}>–</dd></div>)}</dl>
+        <dl id="counts">{counts.map(([key, label, icon]) => <div><dt><span><Icon name={`tabler:${icon}`} /></span>{label}</dt><dd data-count={key}>–</dd></div>)}</dl>
         <p class="message bad" id="counts-error" role="status" hidden>These numbers did not load. Choose the period again to retry.</p>
       </section>
     </div>
@@ -76,10 +78,21 @@ const counts = [
   label:hover span { background: var(--tint); }
   label input:checked + span { background: var(--brand); color: #fff; }
   label input:focus-visible + span { outline: 2px solid var(--link); outline-offset: 3px; }
-  dl { display: grid; margin-top: 24px; }
-  dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 20px; padding: 16px 0; border-top: 1px solid var(--line); }
-  dd { font-size: 26px; font-weight: 600; font-variant-numeric: tabular-nums; }
-  @media (max-width: 860px) { .plan { grid-template-columns: 1fr; justify-items: start; } .tokens { width: 100%; } }
+  /* Each number sits right by its name. */
+  dl { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 32px 28px; margin-top: 40px; }
+  dl div { position: relative; display: flex; flex-direction: column-reverse; padding-left: 74px; }
+  dt { line-height: 1.4; }
+  dt span {
+    position: absolute; left: 0; top: 50%; display: grid; place-items: center; width: 58px; height: 58px; translate: 0 -50%;
+    border-radius: 4px 22px 4px 4px; background: var(--tint); color: var(--link);
+  }
+  dt svg { width: 28px; height: 28px; }
+  dd { font-size: 38px; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; }
+  @media (max-width: 1180px) { dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); } }
+  @media (max-width: 860px) {
+    .plan { grid-template-columns: 1fr; justify-items: start; }
+    .tokens { width: 100%; }
+  }
 </style>
 
 <script>

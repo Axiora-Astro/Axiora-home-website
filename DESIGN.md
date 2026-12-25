@@ -142,7 +142,7 @@ Corners are 4 to 6px, except the top right, which is a quarter circle that grows
 Compact and square, with one round corner. Filled for the main action, outline for the second, white or clear on blue. Focus is a 2px outline, 3px away. Disabled is pale with muted text.
 
 ### Navigation
-A sticky white bar, 72px high. The current page is blue. Links move into a menu on small screens; Escape closes it.
+A sticky white bar, 72px high. The current page is blue. Download is the filled button and leads to the coming-soon page until the app is public. Links move into a menu below 1020px, and so does Download on phones; Escape closes it.
 
 ### Inputs
 Label above, 1.5px border, at least 48px high. The border turns blue on focus. Errors appear as a sentence above the button.
@@ -167,4 +167,5 @@ The logo fills in piece by piece.
 ### Don't:
 - **Don't** round more than one corner of a block.
 - **Don't** use #FF6A3D for anything but values below zero.
-- **Don't** add a form or button for something that does not exist yet.
+- **Don't** add a form or button for something that does not exist yet. Download is the one exception.
+- **Don't** put a number at the far end of a wide row from its name.

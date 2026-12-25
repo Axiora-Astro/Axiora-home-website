@@ -20,6 +20,7 @@ const here = Astro.url.pathname.replace(/\/$/, '');
       {links.map((l) => (
         <a href={l.href} aria-current={here.startsWith(l.href) ? 'page' : undefined}>{l.label}</a>
       ))}
+      <a href="/coming-soon" class="in-menu" aria-current={here === '/coming-soon' ? 'page' : undefined}>Download</a>
     </nav>
 
     <div class="actions">
@@ -27,7 +28,8 @@ const here = Astro.url.pathname.replace(/\/$/, '');
         <Icon name="tabler:moon" class="to-dark" /><Icon name="tabler:sun" class="to-light" />
       </button>
       <button class="btn ghost compact" data-open-account="login" data-logged-out>Log in</button>
-      <button class="btn compact create" data-open-account="create" data-logged-out>Create an account</button>
+      <button class="btn outline compact create" data-open-account="create" data-logged-out>Create an account</button>
+      <a class="btn compact download" href="/coming-soon">Download</a>
 
       <div class="account" data-logged-in hidden>
         <button class="who" id="account-button" aria-expanded="false" aria-controls="account-menu">
@@ -65,6 +67,7 @@ const here = Astro.url.pathname.replace(/\/$/, '');
   }
   nav a:hover { background: var(--tint); }
   nav a[aria-current] { color: var(--link); font-weight: 500; }
+  nav .in-menu { display: none; }
   .actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
   .to-light, :global(.dark) .to-dark { display: none; }
   :global(.dark) .to-light { display: block; }
@@ -93,7 +96,7 @@ const here = Astro.url.pathname.replace(/\/$/, '');
   .menu a:hover, .menu button:hover { background: var(--tint); }
   .menu svg { width: 19px; height: 19px; color: var(--link); }
 
-  @media (max-width: 860px) {
+  @media (max-width: 1020px) {
     .bar { gap: 12px; }
     .burger { display: inline-grid; }
     nav {
@@ -103,9 +106,10 @@ const here = Astro.url.pathname.replace(/\/$/, '');
     nav.open { display: flex; }
     nav a { padding: 14px 0; border-bottom: 1px solid var(--line); border-radius: 0; font-size: 19px; }
     nav a:hover { background: none; color: var(--link); }
+    nav .in-menu { display: block; }
   }
   @media (max-width: 560px) {
-    .create { display: none; }
+    .create, .download { display: none; }
     .who > span:nth-child(2) { display: none; }
   }
 </style>
