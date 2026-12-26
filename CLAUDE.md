@@ -48,7 +48,8 @@ PUBLIC_API_URL=https://api.axiora.software
 All vars must be prefixed `PUBLIC_` to be exposed to the browser in Astro.
 
 ## Active Constraints
-- Static site: no Astro SSR adapter configured; all dynamic data is client-side JS.
+- Static site: no Astro SSR adapter configured; all dynamic data is client-side JS. The one exception is `api/country.ts`, a Vercel function that returns the visitor's country.
+- `/pricing` shows LE in Egypt and USD elsewhere. LE prices come from the backend (`cost_egp` on each plan); until every paid plan has one, Egypt sees USD. In dev, test with `/pricing?country=EG`. Checkout must decide the currency itself, never from this.
 - `/?desktop_login=true&desktop_callback=<url>` hands the access token to the desktop app. `session.ts` only accepts Axiora's own backends; keep that check.
 - `?account=create` or `?account=login` opens the account dialog. Any button can open it with `data-open-account`.
 - The app sends column names, totals, sample rows and query results to an AI provider. Never write that data stays on the computer without saying so.

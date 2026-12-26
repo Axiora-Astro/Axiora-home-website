@@ -21,7 +21,7 @@ import PageHead from '../components/PageHead.astro';
     <div>
       <p>Tokens measure how much the AI reads and writes for you. A summary, a dashboard, recommendations and each chat answer use some. Opening, rearranging and exporting a report uses none.</p>
       <p>You can see what you have left on your <a href="/usage">usage page</a>.</p>
-      <p>Payments go through Paddle, and you can ask for a refund within 14 days. <a href="/legal#refund">Read the refund policy</a>.</p>
+      <p>You can ask for a refund within 14 days. <a href="/legal#refund">Read the refund policy</a>.</p>
     </div>
   </section>
 </Layout>
@@ -51,7 +51,7 @@ import PageHead from '../components/PageHead.astro';
 <script>
   import { API_URL } from '../scripts/session';
 
-  interface Plan { type: string; cost: number; duration_days: number; tokens_quota: number; availability: string; discount: number }
+  interface Plan { type: string; cost: number; cost_egp?: number | null; duration_days: number; tokens_quota: number; availability: string; discount: number }
 
   const details: Record<string, { name: string; features: string[] }> = {
     freetrial: { name: 'Free trial', features: ['CSV and Excel files', 'Up to 6 questions per dashboard', '10 chat messages per report', 'Export to PDF and .axr'] },
@@ -60,7 +60,19 @@ import PageHead from '../components/PageHead.astro';
   };
   const order = Object.keys(details);
   const key = (p: Plan) => p.type.toLowerCase().replace(/\s/g, '');
-  const money = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
+  const amount = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 });
+
+  // Falls back to USD when the country is unknown. While developing, test with /pricing?country=EG
+  async function inEgypt() {
+    try {
+      const test = import.meta.env.DEV && new URLSearchParams(location.search).get('country');
+      if (test) return test === 'EG';
+      const res = await fetch('/api/country', { signal: AbortSignal.timeout(3000) });
+      return res.ok && (await res.json()).country === 'EG';
+    } catch {
+      return false;
+    }
+  }
   const $ = (id: string) => document.getElementById(id)!;
 
   function el(tag: string, className = '', ...children: (Node | string)[]) {
@@ -70,15 +82,17 @@ import PageHead from '../components/PageHead.astro';
     return e;
   }
 
-  function card(plan: Plan) {
+  function card(plan: Plan, egp: boolean) {
     const { name, features } = details[key(plan)];
     const lead = key(plan) === 'pro';
     const free = plan.cost === 0;
     const soon = plan.availability === 'Comingsoon';
 
+    const cost = egp && !free ? plan.cost_egp! : plan.cost;
+    const money = (n: number) => `${egp ? 'LE ' : '$'}${amount(n)}`;
     const price = el('p', 'price');
-    if (plan.discount > 0) price.append(el('s', '', money(plan.cost)));
-    price.append(el('b', '', free ? 'Free' : money(plan.cost * (1 - plan.discount / 100))),
+    if (plan.discount > 0) price.append(el('s', '', money(cost)));
+    price.append(el('b', '', free ? 'Free' : money(cost * (1 - plan.discount / 100))),
       free ? `for ${plan.duration_days} days` : plan.discount > 0 ? `a month, ${plan.discount}% off` : 'a month');
 
     let action: HTMLElement;
@@ -102,11 +116,13 @@ import PageHead from '../components/PageHead.astro';
     $('plans-loading').hidden = false;
     $('plans-error').hidden = true;
     try {
-      const res = await fetch(`${API_URL}/api/v1/users/subscription/plans`);
+      const [res, egypt] = await Promise.all([fetch(`${API_URL}/api/v1/users/subscription/plans`), inEgypt()]);
       if (!res.ok) throw new Error();
       const plans = ((await res.json()) as Plan[]).filter((p) => key(p) in details).sort((a, b) => order.indexOf(key(a)) - order.indexOf(key(b)));
       if (!plans.length) throw new Error();
-      $('plans').replaceChildren(...plans.map(card));
+      // LE only when every paid plan has an LE price, so the page never mixes currencies.
+      const egp = egypt && plans.every((p) => p.cost === 0 || p.cost_egp);
+      $('plans').replaceChildren(...plans.map((p) => card(p, egp)));
       $('plans').hidden = false;
     } catch {
       $('plans-error').hidden = false;
