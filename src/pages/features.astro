@@ -16,11 +16,11 @@ import dark from '../assets/app/dashboard-dark.png';
 // from: which part of the screen a phone shows, so that no text is cut on the left.
 const parts: { id: string; img: ImageMetadata; alt: string; title: string; text: string; from?: number }[] = [
   { id: 'questions', img: questions, from: 81, alt: 'The question list in Axiora, with seven questions ticked.', title: 'Questions come first', text: 'Axiora reads your file and suggests what to ask. Tick the ones you want, write your own, or import a list from Word. Each question becomes one chart.' },
-  { id: 'layout', img: layout, alt: 'A dashboard being rearranged, with arrows to move and resize each chart.', title: 'Arrange it your way', text: 'Drag a chart to move it. Make the important ones wider. Every chart can also turn into a table of its numbers.' },
-  { id: 'summary', img: summary, alt: 'The summary page, starting with the conclusion.', title: 'A summary that starts with the answer', text: 'The conclusion comes first. Key numbers, findings and notes about your data follow.' },
-  { id: 'recommendations', img: recommendations, alt: 'The recommendations page with quick wins and a high priority recommendation.', title: 'Advice you can act on', text: 'Quick wins for this week, then recommendations by priority. Each says what to do, why, what to expect and what to track.' },
-  { id: 'ask', img: ask, from: 100, alt: 'A follow-up question about tables, answered beside the dashboard.', title: 'Follow-up questions', text: 'Ask in your own words, right beside the report. You can open the query behind an answer to see how it was worked out.' },
-  { id: 'data', img: data, alt: 'The rows of the file, shown in a table.', title: 'Your rows, always at hand', text: 'The data page shows your file as it is, so you can check a number against its source.' },
+  { id: 'layout', img: layout, alt: 'An Axiora dashboard being rearranged, with arrows to move and resize each chart.', title: 'Arrange it your way', text: 'Drag a chart to move it. Make the important ones wider. Every chart can also turn into a table of its numbers.' },
+  { id: 'summary', img: summary, alt: 'Axiora’s summary of a shop’s orders, starting with the conclusion.', title: 'A summary that starts with the answer', text: 'The conclusion comes first. Key numbers, findings and notes about your data follow.' },
+  { id: 'recommendations', img: recommendations, alt: 'Recommendations in Axiora, with quick wins and a high priority action.', title: 'Advice you can act on', text: 'Quick wins for this week, then recommendations by priority. Each says what to do, why, what to expect and what to track.' },
+  { id: 'ask', img: ask, from: 100, alt: 'A follow-up question in Axiora about why tables lose money, answered beside the dashboard.', title: 'Follow-up questions', text: 'Ask in your own words, right beside the report. You can open the query behind an answer to see how it was worked out.' },
+  { id: 'data', img: data, alt: 'The rows of a spreadsheet shown as a table in Axiora.', title: 'Your rows, always at hand', text: 'The data page shows your file as it is, so you can check a number against its source.' },
 ];
 const more = [
   ['Add context', 'Tell Axiora what matters in your business. It uses that in everything it writes.'],
@@ -53,7 +53,7 @@ const more = [
   <section class="night">
     <div class="wrap">
       <h2>Easy on the eyes at night</h2>
-      <Image src={dark} widths={[800, 1400, 2200]} sizes="(max-width: 1100px) 92vw, 1000px" alt="The same dashboard in the dark theme." />
+      <Image src={dark} widths={[800, 1400, 2200]} sizes="(max-width: 1100px) 92vw, 1000px" alt="The Axiora sales dashboard in the dark theme." />
     </div>
   </section>
 
