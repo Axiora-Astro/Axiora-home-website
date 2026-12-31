@@ -33,7 +33,7 @@ const here = Astro.url.pathname.replace(/\/$/, '');
 
       <div class="account" data-logged-in hidden>
         <button class="who" id="account-button" aria-expanded="false" aria-controls="account-menu">
-          <span class="initial" id="account-initial"></span>
+          <span class="initial"><span id="account-initial"></span><img id="account-photo" alt="" width="32" height="32" referrerpolicy="no-referrer" hidden /></span>
           <span id="account-name"></span>
           <Icon name="tabler:chevron-down" />
         </button>
@@ -82,9 +82,10 @@ const here = Astro.url.pathname.replace(/\/$/, '');
   .who > span:nth-child(2) { max-width: 16ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .who svg { width: 16px; }
   .initial {
-    display: grid; place-items: center; width: 30px; height: 30px;
+    display: grid; place-items: center; width: 32px; height: 32px; overflow: hidden;
     border-radius: 3px 14px 3px 3px; background: var(--brand); color: #fff; font-weight: 600; font-size: 14px;
   }
+  .initial img { width: 100%; height: 100%; object-fit: cover; }
   .menu {
     position: absolute; right: 0; top: calc(100% + 8px); width: 220px; padding: 8px;
     background: var(--surface); border: 1px solid var(--line); border-radius: 6px 24px 6px 6px; box-shadow: var(--shadow);
@@ -116,7 +117,7 @@ const here = Astro.url.pathname.replace(/\/$/, '');
 
 <script>
   import { getCurrentUser, isLoggedIn, signOut } from '../lib/auth';
-  import { displayName } from '../scripts/session';
+  import { displayName, photoUrl } from '../scripts/session';
 
   const $ = (id: string) => document.getElementById(id)!;
 
@@ -138,6 +139,17 @@ const here = Astro.url.pathname.replace(/\/$/, '');
     const name = displayName(getCurrentUser());
     $('account-name').textContent = name;
     $('account-initial').textContent = name[0].toUpperCase();
+
+    // The letter stays until the picture has loaded, so a broken link never leaves an empty box.
+    const src = photoUrl(getCurrentUser());
+    if (src) {
+      const photo = $('account-photo') as HTMLImageElement;
+      photo.onload = () => {
+        photo.hidden = false;
+        $('account-initial').hidden = true;
+      };
+      photo.src = src;
+    }
   }
 
   const button = $('account-button');

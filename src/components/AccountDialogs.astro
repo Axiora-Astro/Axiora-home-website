@@ -41,7 +41,7 @@ import { Icon } from 'astro-icon/components';
   <h2 id="profile-title">Edit profile</h2>
   <form id="profile-form">
     <div class="photo">
-      <img id="profile-photo" alt="" width="72" height="72" hidden />
+      <img id="profile-photo" alt="" referrerpolicy="no-referrer" width="72" height="72" hidden />
       <label class="btn outline compact" for="profile-file"><Icon name="tabler:camera" />Choose a photo</label>
       <input class="sr" id="profile-file" name="avatar" type="file" accept="image/*" />
     </div>
@@ -79,7 +79,7 @@ import { Icon } from 'astro-icon/components';
 
 <script>
   import { getCurrentUser } from '../lib/auth';
-  import { API_URL, currentToken, displayName, fetchWithAuth, finishDesktopLogin, rememberDesktopLogin, startSession } from '../scripts/session';
+  import { API_URL, currentToken, displayName, fetchWithAuth, finishDesktopLogin, photoUrl, rememberDesktopLogin, startSession } from '../scripts/session';
 
   type Mode = 'login' | 'create' | 'reset';
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -214,7 +214,7 @@ import { Icon } from 'astro-icon/components';
   $('edit-profile')?.addEventListener('click', () => {
     const user = getCurrentUser();
     $<HTMLInputElement>('profile-name').value = displayName(user);
-    setPhoto(user?.user_metadata?.picture);
+    setPhoto(photoUrl(user));
     say('profile-message', '');
     profile.showModal();
   });

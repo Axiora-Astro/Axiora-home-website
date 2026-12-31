@@ -100,3 +100,9 @@ export function displayName(user: any): string {
   const m = user?.user_metadata ?? {};
   return m.display_name || m.full_name || m.name || user?.email?.split('@')[0] || 'Account';
 }
+
+/** An uploaded photo, or the one that came with a Google login. */
+export function photoUrl(user: any): string | undefined {
+  const m = user?.user_metadata ?? {};
+  return m.picture || m.avatar_url;
+}
