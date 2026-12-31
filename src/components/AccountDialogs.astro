@@ -79,7 +79,7 @@ import { Icon } from 'astro-icon/components';
 
 <script>
   import { getCurrentUser } from '../lib/auth';
-  import { API_URL, currentToken, displayName, fetchWithAuth, finishDesktopLogin, photoUrl, rememberDesktopLogin, startSession } from '../scripts/session';
+  import { API_URL, currentToken, displayName, fetchWithAuth, finishDesktopLogin, photoUrl, refresh, rememberDesktopLogin, startSession } from '../scripts/session';
 
   type Mode = 'login' | 'create' | 'reset';
   const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -222,15 +222,39 @@ import { Icon } from 'astro-icon/components';
     const file = (e.target as HTMLInputElement).files?.[0];
     if (file) setPhoto(URL.createObjectURL(file));
   });
+  /** The header shows the photo small, so there is no need to upload it at camera size. */
+  async function shrink(file: File): Promise<Blob> {
+    try {
+      const image = await createImageBitmap(file);
+      const scale = Math.min(1, 512 / Math.max(image.width, image.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(image.width * scale);
+      canvas.height = Math.round(image.height * scale);
+      const paint = canvas.getContext('2d')!;
+      paint.fillStyle = '#fff'; // JPEG has no transparency
+      paint.fillRect(0, 0, canvas.width, canvas.height);
+      paint.drawImage(image, 0, 0, canvas.width, canvas.height);
+      return await new Promise((done) => canvas.toBlob((blob) => done(blob ?? file), 'image/jpeg', 0.85));
+    } catch {
+      return file; // the server checks the type and size
+    }
+  }
+
   $<HTMLFormElement>('profile-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const body = new FormData(e.target as HTMLFormElement);
-    if (!(body.get('avatar') as File)?.size) body.delete('avatar');
+    const file = body.get('avatar') as File;
+    if (file?.size) body.set('avatar', await shrink(file), 'photo.jpg');
+    else body.delete('avatar');
     try {
       const res = await fetchWithAuth('/api/v1/auth/update-profile', { method: 'PUT', body });
       if (!res) return say('profile-message', 'Your login has expired. Log in again to save this.');
-      if (!res.ok) throw new Error();
+      if (!res.ok) {
+        const { detail } = await res.json().catch(() => ({ detail: null }));
+        return say('profile-message', res.status === 400 && detail ? detail : 'Your profile was not saved. Try again.');
+      }
       localStorage.setItem('user', JSON.stringify((await res.json()).user));
+      await refresh().catch(() => null); // the old token still carries the old details
       location.reload();
     } catch {
       say('profile-message', 'Your profile was not saved. Try again.');

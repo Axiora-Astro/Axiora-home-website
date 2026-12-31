@@ -43,7 +43,7 @@ function expired(token: string): boolean {
   }
 }
 
-async function refresh(): Promise<string | null> {
+export async function refresh(): Promise<string | null> {
   const token = localStorage.getItem('refresh_token');
   if (!token) return null;
   const res = await fetch(`${API_URL}/api/v1/auth/refresh`, {
@@ -104,5 +104,5 @@ export function displayName(user: any): string {
 /** An uploaded photo, or the one that came with a Google login. */
 export function photoUrl(user: any): string | undefined {
   const m = user?.user_metadata ?? {};
-  return m.picture || m.avatar_url;
+  return m.photo_url || m.picture || m.avatar_url;
 }
